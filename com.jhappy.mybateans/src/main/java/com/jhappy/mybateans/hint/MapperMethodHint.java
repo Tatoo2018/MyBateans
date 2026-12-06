@@ -216,7 +216,7 @@ public class MapperMethodHint {
                     VariableElement param = method.getParameters().get(0);
                     TypeMirror type = param.asType();
 
-                    if (isJavaBean(type, wc)) { 
+                    if (isJavaBean(type, wc)) {
                         paramNames = getProperties(type, wc);
 
                     }

@@ -66,7 +66,7 @@ public class MyBatisXmlHyperlinkProvider implements HyperlinkProviderExt {
 
     @Override
     public boolean isHyperlinkPoint(Document doc, int offset, HyperlinkType type) {
-        
+
         AttributeInfo attr = getAttributeAt(doc, offset);
         if (attr == null) {
             return false;
@@ -87,7 +87,7 @@ public class MyBatisXmlHyperlinkProvider implements HyperlinkProviderExt {
             return null;
         }
 
-        return new int[]{attr.attrValueOffset,attr.attrValueOffset+attr.attrValue.length()};
+        return new int[]{attr.attrValueOffset, attr.attrValueOffset + attr.attrValue.length()};
     }
 
     @Override
@@ -301,13 +301,13 @@ public class MyBatisXmlHyperlinkProvider implements HyperlinkProviderExt {
     }
 
     /**
-     * 
+     *
      * @param doc
      * @param offset
-     * @return 
+     * @return
      */
     private AttributeInfo getAttributeAt(Document doc, int offset) {
-        
+
         final AttributeInfo[] result = new AttributeInfo[1];
 
         doc.render(() -> {

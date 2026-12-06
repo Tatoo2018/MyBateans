@@ -38,7 +38,7 @@ import org.openide.loaders.DataObject;
 public class MyBatisIndexer extends CustomIndexer {
 
     private static final Set<String> SQL_TAGS = new HashSet<>(
-            Arrays.asList("select", "insert", "update", "delete","resultMap","sql")
+            Arrays.asList("select", "insert", "update", "delete", "resultMap", "sql")
     );
 
     public static final String INDEX_KEY_MAPPER_ID = "mapper_id";
@@ -143,10 +143,11 @@ public class MyBatisIndexer extends CustomIndexer {
 
                 case "springConfig":
 
+                    support.removeDocuments(indexable);
+
                     IndexDocument docspring = support.createDocument(indexable);
                     docspring.addPair("springConfig", "true", true, true);
 
-                    support.removeDocuments(indexable);
                     support.addDocument(docspring);
                     break;
             }
