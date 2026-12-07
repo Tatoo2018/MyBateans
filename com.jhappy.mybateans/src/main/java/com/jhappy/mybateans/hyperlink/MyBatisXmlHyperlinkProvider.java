@@ -577,16 +577,6 @@ public class MyBatisXmlHyperlinkProvider implements HyperlinkProviderExt {
             try {
                 DataObject dobj = DataObject.find(pkgFolder);
 
-                org.openide.cookies.OpenCookie oc = dobj.getLookup().lookup(org.openide.cookies.OpenCookie.class);
-
-                if (oc != null) {
-                    oc.open();
-                } else {
-                    org.openide.cookies.EditCookie ec = dobj.getLookup().lookup(org.openide.cookies.EditCookie.class);
-                    if (ec != null) {
-                        ec.edit();
-                    }
-                }
             } catch (DataObjectNotFoundException ex) {
                 Exceptions.printStackTrace(ex);
             }

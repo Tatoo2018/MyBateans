@@ -28,8 +28,8 @@ import org.openide.util.lookup.ServiceProvider;
 @ServiceProvider(service = CustomIndexerFactory.class)
 public class MyBatisIndexerFactory extends CustomIndexerFactory {
 
-    public static int version = 9;
-    public static String INDEXER_NAME = "MyBatisIndexer11";
+    public static int version = 14;
+    public static String INDEXER_NAME = "MyBatisIndexer14";
     private static final Logger LOG = Logger.getLogger(MyBatisIndexerFactory.class.getName());
 
     @Override
