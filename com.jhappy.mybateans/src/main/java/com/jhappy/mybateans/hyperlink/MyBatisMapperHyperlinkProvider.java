@@ -9,9 +9,12 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.TypeElement;
 import javax.swing.text.Document;
+import javax.swing.text.StyledDocument;
 import org.netbeans.api.editor.mimelookup.MimeRegistration;
 import org.netbeans.api.java.source.JavaSource;
 import org.netbeans.api.project.FileOwnerQuery;
@@ -21,6 +24,7 @@ import org.netbeans.lib.editor.hyperlink.spi.HyperlinkType;
 import org.netbeans.modules.parsing.spi.indexing.support.IndexResult;
 import org.netbeans.modules.parsing.spi.indexing.support.QuerySupport;
 import org.openide.cookies.EditorCookie;
+import org.openide.cookies.LineCookie;
 import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.text.Line;
@@ -33,6 +37,8 @@ import org.openide.util.Exceptions;
         position = 10
 )
 public class MyBatisMapperHyperlinkProvider implements HyperlinkProviderExt {
+
+    private static final Logger LOG = Logger.getLogger(MyBatisMapperHyperlinkProvider.class.getName());
 
     private String targetNamespace;
     private String targetId;
@@ -118,19 +124,34 @@ public class MyBatisMapperHyperlinkProvider implements HyperlinkProviderExt {
 
             TargetLocation location = findMapperLocation(javaFO, targetNamespace, targetId);
 
-            if (location != null && location.file != null) {
+            if (location != null && location.file != null && location.file.isValid()) {
+                LOG.log(Level.INFO,
+                        "Jumping to MyBatis Mapper XML: {0} (namespace={1}, id={2}, offset={3})",
+                        new Object[]{location.file.getPath(), targetNamespace, targetId, location.offset});
 
                 DataObject xmlDobj = DataObject.find(location.file);
+                if (xmlDobj == null || !xmlDobj.isValid()) {
+                    return;
+                }
+
                 EditorCookie ec = xmlDobj.getLookup().lookup(EditorCookie.class);
-
                 if (ec != null) {
-
                     ec.open();
 
-                    if (location.offset != -1) {
-                        final int jumpPos = location.offset;
+                    if (location.offset >= 0) {
+                        LineCookie lc = xmlDobj.getLookup().lookup(LineCookie.class);
+                        StyledDocument docxml = ec.openDocument();
+                        if (lc != null && docxml != null) {
+                            int maxOffset = Math.max(0, docxml.getLength() - 1);
+                            int safeOffset = Math.min(location.offset, maxOffset);
+                            int lineNum = NbDocument.findLineNumber(docxml, safeOffset);
+                            int colNum = Math.max(0, NbDocument.findLineColumn(docxml, safeOffset));
 
-                        NbDocument.openDocument(location.file, jumpPos, Line.ShowOpenType.OPEN, Line.ShowVisibilityType.FOCUS);
+                            Line line = lc.getLineSet().getCurrent(lineNum);
+                            if (line != null) {
+                                line.show(Line.ShowOpenType.OPEN, Line.ShowVisibilityType.FOCUS, colNum);
+                            }
+                        }
                     }
                 }
             }
@@ -163,7 +184,7 @@ public class MyBatisMapperHyperlinkProvider implements HyperlinkProviderExt {
 
                 FileObject xmlFile = result.getFile();
 
-                if (xmlFile != null) {
+                if (xmlFile != null && xmlFile.isValid()) {
                     String namespaceOffsetStr = result.getValue(MyBatisIndexer.INDEX_KEY_MAPPER_NAMESPACE_OFFSET);
                     int namespaceOffset = (namespaceOffsetStr != null) ? Integer.parseInt(namespaceOffsetStr) : -1;
                     return new TargetLocation(xmlFile, namespaceOffset);
@@ -179,7 +200,7 @@ public class MyBatisMapperHyperlinkProvider implements HyperlinkProviderExt {
 
                         FileObject xmlFile = result.getFile();
 
-                        if (xmlFile != null) {
+                        if (xmlFile != null && xmlFile.isValid()) {
                             return new TargetLocation(xmlFile, offset);
                         }
 
