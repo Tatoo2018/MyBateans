@@ -1,4 +1,5 @@
 Manifest-Version: 1.0
+Created-By: th
 OpenIDE-Module-Localizing-Bundle: com/jhappy/mybateans/Bundle.properties
 OpenIDE-Module-Layer: com/jhappy/mybateans/layer.xml
 

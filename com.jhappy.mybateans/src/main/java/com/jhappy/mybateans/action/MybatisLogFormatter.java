@@ -7,12 +7,22 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ *
+ * @author th
+ */
 public abstract class MybatisLogFormatter {
 
+    /**
+     *
+     */
     private static final List<String> NON_QUAOTE_TYPES = Arrays.asList("Integer", "Long", "Double",
             "Float", "Boolean");
-    
-   private static final Set<String> KNOWN_TYPES = Set.of(
+
+    /**
+     *
+     */
+    private static final Set<String> KNOWN_TYPES = Set.of(
             "Integer", "Long", "Double", "Float", "Short", "Byte",
             "Boolean",
             "String", "Character",
@@ -22,7 +32,11 @@ public abstract class MybatisLogFormatter {
             "byte[]"
     );
 
-
+    /**
+     *
+     * @param text
+     * @return
+     */
     public static List<SqlLog> exactLog(String text) {
 
         String regex = "(?s)==>\\s+Preparing:\\s*(.*?)\\s*DEBUG.*?==>\\s+Parameters:(.*?)\\s*DEBUG";
@@ -43,6 +57,11 @@ public abstract class MybatisLogFormatter {
 
     }
 
+    /**
+     *
+     * @param src
+     * @return
+     */
     public static String format(String src) {
 
         List<SqlLog> sqllosglist = exactLog(src);
@@ -63,6 +82,12 @@ public abstract class MybatisLogFormatter {
         return String.join("\n-----------------\n", result);
     }
 
+    /**
+     *
+     * @param sql
+     * @param params
+     * @return
+     */
     public static String buildSql(String sql, List<Param> params) {
 
         StringBuilder result = new StringBuilder();
@@ -102,6 +127,11 @@ public abstract class MybatisLogFormatter {
         }
     }
 
+    /**
+     *
+     * @param input
+     * @return
+     */
     public static List<Param> parseSafe(String input) {
 
         List<Block> blocks = new ArrayList<>();
@@ -162,6 +192,11 @@ public abstract class MybatisLogFormatter {
         return result;
     }
 
+    /**
+     *
+     * @param p
+     * @return
+     */
     private static String formatValue(Param p) {
 
         if (p.value == null || p.value.equalsIgnoreCase("null")) {
@@ -178,6 +213,10 @@ public abstract class MybatisLogFormatter {
     }
 }
 
+/**
+ *
+ * @author th
+ */
 class Param {
 
     String value;
@@ -195,6 +234,10 @@ class Param {
 
 }
 
+/**
+ *
+ * @author th
+ */
 class Statement {
 
     Statement(String sql) {
@@ -203,6 +246,10 @@ class Statement {
     String sql;
 }
 
+/**
+ *
+ * @author th
+ */
 class Parameter {
 
     Parameter(String parameter) {
@@ -211,6 +258,10 @@ class Parameter {
     String parameter;
 }
 
+/**
+ *
+ * @author th
+ */
 class SqlLog {
 
     SqlLog(Statement statement, Parameter parameter) {

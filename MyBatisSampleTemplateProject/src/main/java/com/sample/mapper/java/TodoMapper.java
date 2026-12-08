@@ -1,4 +1,4 @@
-package com.sample.mapper;
+package com.sample.mapper.java;
 
 import com.sample.dbmodel.Todo;
 import java.util.List;

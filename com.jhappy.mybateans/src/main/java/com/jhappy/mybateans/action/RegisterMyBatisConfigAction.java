@@ -11,9 +11,6 @@ import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 
 
-
-
-
 @ActionID(category = "Edit",id = "com.jhappy.mybateans.actions.RegisterMyBatisConfigAction")
 @ActionRegistration(iconBase = "com/jhappy/mybateans/images/icon.png", displayName = "#CTL_RegisterMyBatisConfigAction")
 @ActionReferences({

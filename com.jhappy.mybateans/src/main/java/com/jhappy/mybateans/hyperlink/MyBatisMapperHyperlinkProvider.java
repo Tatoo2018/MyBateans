@@ -1,6 +1,6 @@
 package com.jhappy.mybateans.hyperlink;
 
-import com.jhappy.mybateans.indexing.MyBatisIndexerFactory;
+import com.jhappy.mybateans.indexing.IndexUtil;
 import com.jhappy.mybateans.indexing.MyBatisIndexer;
 import com.jhappy.mybateans.util.NbUtil;
 import com.sun.source.util.TreePath;
@@ -85,7 +85,12 @@ public class MyBatisMapperHyperlinkProvider implements HyperlinkProviderExt {
 
             FileObject javaFO = dobj.getPrimaryFile();
 
-            TargetLocation loc = findMapperLocation(javaFO, namespaceHolder[0], idHolder[0]);
+            Project project = FileOwnerQuery.getOwner(javaFO);
+            if (project == null) {
+                return false;
+            }
+
+            TargetLocation loc = IndexUtil.findMapperLocation(project, namespaceHolder[0], idHolder[0]);
 
             if (loc != null) {
                 targetNamespace = namespaceHolder[0];
@@ -122,7 +127,12 @@ public class MyBatisMapperHyperlinkProvider implements HyperlinkProviderExt {
 
             FileObject javaFO = dobj.getPrimaryFile();
 
-            TargetLocation location = findMapperLocation(javaFO, targetNamespace, targetId);
+            Project project = FileOwnerQuery.getOwner(javaFO);
+            if (project == null) {
+                return;
+            }
+
+            TargetLocation location = IndexUtil.findMapperLocation(project, targetNamespace, targetId);
 
             if (location != null && location.file != null && location.file.isValid()) {
                 LOG.log(Level.INFO,
@@ -161,75 +171,7 @@ public class MyBatisMapperHyperlinkProvider implements HyperlinkProviderExt {
         }
     }
 
-    /**
-     *
-     * @param javaFO
-     * @param namespace
-     * @param id
-     * @return
-     * @throws IOException
-     */
-    public static TargetLocation findMapperLocation(FileObject javaFO, String namespace, String id) throws IOException {
 
-        Project project = FileOwnerQuery.getOwner(javaFO);
-        if (project == null) {
-            return null;
-        }
-
-        Collection<? extends IndexResult> results = findMapperData(project, namespace);
-
-        for (IndexResult result : results) {
-
-            if (id == null) {
-
-                FileObject xmlFile = result.getFile();
-
-                if (xmlFile != null && xmlFile.isValid()) {
-                    String namespaceOffsetStr = result.getValue(MyBatisIndexer.INDEX_KEY_MAPPER_NAMESPACE_OFFSET);
-                    int namespaceOffset = (namespaceOffsetStr != null) ? Integer.parseInt(namespaceOffsetStr) : -1;
-                    return new TargetLocation(xmlFile, namespaceOffset);
-                }
-            } else {
-
-                String[] ids = result.getValues(MyBatisIndexer.INDEX_KEY_MAPPER_ID);
-                for (String currentId : ids) {
-                    if (id.equals(currentId)) {
-
-                        String offsetStr = result.getValue(MyBatisIndexer.INDEX_KEY_MAPPER_ID_OFFSET);
-                        int offset = (offsetStr != null) ? Integer.parseInt(offsetStr) : -1;
-
-                        FileObject xmlFile = result.getFile();
-
-                        if (xmlFile != null && xmlFile.isValid()) {
-                            return new TargetLocation(xmlFile, offset);
-                        }
-
-                    }
-                }
-
-            }
-
-        }
-        return null;
-    }
-
-    public static FileObject findMapperXmlFile(Project project, String namespace) throws IOException {
-        Collection<? extends IndexResult> results = findMapperData(project, namespace);
-
-        if (0 < results.size()) {
-            IndexResult[] result = new IndexResult[results.size()];
-            return results.toArray(result)[0].getFile();
-        }
-
-        return null;
-    }
-
-    private static Collection<? extends IndexResult> findMapperData(Project project, String namespace) throws IOException {
-        List<FileObject> roots = NbUtil.getRootsForSearch(project);
-        QuerySupport querySupport = QuerySupport.forRoots(MyBatisIndexerFactory.INDEXER_NAME, MyBatisIndexerFactory.version, roots.toArray(new FileObject[0]));
-        Collection<? extends IndexResult> results = querySupport.query(MyBatisIndexer.INDEX_KEY_MAPPER_NAMESPACE, namespace, QuerySupport.Kind.EXACT);
-        return results;
-    }
 
     @Override
     public Set<HyperlinkType> getSupportedHyperlinkTypes() {

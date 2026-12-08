@@ -1,16 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    
     <modelVersion>4.0.0</modelVersion>
+    
     <groupId>com.jhappy</groupId>
+    
     <artifactId>mybateans</artifactId>
-    <version>0.2.3-SNAPSHOT</version>
+    
+    <version>0.2.4-SNAPSHOT</version>
+    
     <packaging>nbm</packaging>
+    
+    <name>com.jhappy.mybateans</name>
+    
+    <url>https://github.com/Tatoo2018/MyBateans</url>
+    
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>17</maven.compiler.release>
+    </properties>
+    
+    <developers>
+        <developer>
+            <name>th</name>
+        </developer>
+    </developers>
+    
     <licenses>
         <license>
             <name>MIT License</name>
             <url>https://opensource.org/licenses/MIT</url>
         </license>
     </licenses>
+    
     <build>
         <plugins>
             <plugin>
@@ -296,15 +318,11 @@
             <version>33.0.0-jre</version>
         </dependency>
         <dependency>
-    <groupId>org.netbeans.api</groupId>
-    <artifactId>org-netbeans-modules-projectuiapi-base</artifactId>
-    <version>RELEASE290</version>
-</dependency>
+            <groupId>org.netbeans.api</groupId>
+            <artifactId>org-netbeans-modules-projectuiapi-base</artifactId>
+            <version>RELEASE290</version>
+        </dependency>
 
     </dependencies>
-    <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>17</maven.compiler.release>
-    </properties>
-    <name>com.jhappy.mybateans</name>
+
 </project>

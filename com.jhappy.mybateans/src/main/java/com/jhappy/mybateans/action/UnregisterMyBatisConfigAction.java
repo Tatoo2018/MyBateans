@@ -46,6 +46,6 @@ public final class UnregisterMyBatisConfigAction implements ActionListener {
         if (project == null) {
             return;
         }
-        MyBatisConfigWatcher.unregisterConfig(project, fo);
+        MyBatisConfigWatcher.unregisterMyBatisConfigXml(project, fo);
     }
 }

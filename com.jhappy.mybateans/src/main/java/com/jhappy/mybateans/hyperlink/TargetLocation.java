@@ -16,7 +16,7 @@ public class TargetLocation {
      * @param f
      * @param o
      */
-    TargetLocation(FileObject f, int o) {
+    public TargetLocation(FileObject f, int o) {
         this.file = f;
         this.offset = o;
     }
