@@ -136,14 +136,14 @@ public class IndexUtil {
      * @param offset
      * @param specifiKey
      */
-    public static void addMyBatisConfigMapperData(IndexingSupport support, Indexable indexable, String kind, String value, int offset, String specifiKey) {
+    public static void addMyBatisConfigMapperData(IndexingSupport support, Indexable indexable, String kind, String value, int offset/**, String specifiKey*/) {
 
         IndexDocument doc = support.createDocument(indexable);
         doc.addPair(KEY_MAPPER_ENTRY_KIND, kind, true, true);
         doc.addPair(KEY_MAPPER_ENTRY_VALUE, value, true, true);
         doc.addPair(KEY_MAPPER_ENTRY_OFFSET, String.valueOf(offset), true, true);
-        doc.addPair(specifiKey, value, true, true);
-        doc.addPair(specifiKey + "_offset", String.valueOf(offset), true, true);
+     //   doc.addPair(specifiKey, value, true, true);
+      //  doc.addPair(specifiKey + "_offset", String.valueOf(offset), true, true);
         support.addDocument(doc);
 
     }

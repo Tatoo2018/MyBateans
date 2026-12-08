@@ -7,11 +7,9 @@ import com.jhappy.mybateans.util.xml.parser.XmlData;
 import com.jhappy.mybateans.validators.MyBatisParser;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -47,13 +45,11 @@ import org.openide.util.Exceptions;
  */
 public class MyBatisIndexer extends CustomIndexer {
 
-    private static final Set<String> SQL_TAGS = new HashSet<>(
+    public static final Set<String> SQL_TAGS = new HashSet<>(
             Arrays.asList("select", "insert", "update", "delete", "resultMap", "sql")
     );
 
- 
-
-    private record EntrySpec(String kind, String value, int offset, String specificKey) {}
+    private record EntrySpec(String kind, String value, int offset/**, String specificKey*/) {}
 
     @Override
     protected void index(Iterable<? extends Indexable> indexables, Context context) {
@@ -253,9 +249,9 @@ public class MyBatisIndexer extends CustomIndexer {
             String kind = spec.kind;
             String value = spec.value;
             int offset = spec.offset;
-            String specifiKey = spec.specificKey;
+            //String specifiKey = spec.specificKey;
 
-            IndexUtil.addMyBatisConfigMapperData(support, indexable, kind, value, offset, specifiKey);
+            IndexUtil.addMyBatisConfigMapperData(support, indexable, kind, value, offset/**, specifiKey*/);
 
         }
     }
@@ -330,22 +326,22 @@ public class MyBatisIndexer extends CustomIndexer {
     private static EntrySpec extractMapperEntrySpec(Map<String, AttributeData> attrs) {
         AttributeData resourceAttr = attrs.get("resource");
         if (resourceAttr != null && notBlank(resourceAttr.getValue())) {
-            return new EntrySpec("resource", resourceAttr.getValue(), resourceAttr.getValueoffset(), "mapper_resource");
+            return new EntrySpec("resource", resourceAttr.getValue(), resourceAttr.getValueoffset()/**, "mapper_resource"*/);
         }
 
         AttributeData urlAttr = attrs.get("url");
         if (urlAttr != null && notBlank(urlAttr.getValue())) {
-            return new EntrySpec("url", urlAttr.getValue(), urlAttr.getValueoffset(), "mapper_url");
+            return new EntrySpec("url", urlAttr.getValue(), urlAttr.getValueoffset()/**, "mapper_url"*/);
         }
 
         AttributeData classAttr = attrs.get("class");
         if (classAttr != null && notBlank(classAttr.getValue())) {
-            return new EntrySpec("class", classAttr.getValue(), classAttr.getValueoffset(), "mapper_class");
+            return new EntrySpec("class", classAttr.getValue(), classAttr.getValueoffset()/**, "mapper_class"*/);
         }
 
         AttributeData packageAttr = attrs.get("name");
         if (packageAttr != null && notBlank(packageAttr.getValue())) {
-            return new EntrySpec("package", packageAttr.getValue(), packageAttr.getValueoffset(), "mapper_package");
+            return new EntrySpec("package", packageAttr.getValue(), packageAttr.getValueoffset()/**, "mapper_package"*/);
         }
 
         return null;

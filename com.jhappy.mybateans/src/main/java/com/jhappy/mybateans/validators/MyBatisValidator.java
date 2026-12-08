@@ -46,9 +46,6 @@ public final class MyBatisValidator {
             "select", "insert", "delete", "update"
     );
 
-    public static final Set<String> INCLUDE_ID_TAG = Set.of(
-            "select", "insert", "delete", "update", "sql", "resultMap"
-    );
 
     private MyBatisValidator() {
     }
@@ -263,7 +260,7 @@ public final class MyBatisValidator {
             Set<String> duplicatedIds,
             List<ValidationIssue> issues) {
 
-        if (!INCLUDE_ID_TAG.contains(tagName)) {
+        if (!MyBatisIndexer.SQL_TAGS.contains(tagName)) {
             return;
         }
 
