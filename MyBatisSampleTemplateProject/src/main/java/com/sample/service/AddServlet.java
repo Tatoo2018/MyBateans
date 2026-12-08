@@ -1,7 +1,7 @@
 package com.sample.service;
 
 import com.sample.dbmodel.Todo;
-import com.sample.mapper.TodoMapper;
+import com.sample.mapper.java.TodoMapper;
 import com.sample.service.util.BaseServlet;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
