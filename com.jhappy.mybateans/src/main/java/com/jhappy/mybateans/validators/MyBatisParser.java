@@ -10,6 +10,7 @@ import com.jhappy.mybateans.util.xml.parser.XmlData;
 import java.io.File;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.event.ChangeListener;
@@ -24,7 +25,7 @@ import org.openide.filesystems.FileObject;
 import org.openide.filesystems.FileUtil;
 
 /**
- * 
+ *
  * @author th
  */
 public class MyBatisParser extends Parser {
@@ -86,25 +87,51 @@ public class MyBatisParser extends Parser {
                 return;
             }
 
-            Map<String, String> mapperTagData = MyBatisIndexer.getMapperTagData(mapperRoot);
+            Map<String, String> mapperTagData = getMapperTagData(mapperRoot);
             if (mapperTagData == null) {
                 return;
             }
 
-            String mapperNamespace = mapperTagData.get("mapper_namespace");
-            String mapperNamespaceOffsetStr = mapperTagData.get("mapper_namespace_offset");
+            String mapperNamespace = mapperTagData.get("namespace");
+            String mapperNamespaceOffsetStr = mapperTagData.get("namespace_offset");
 
             if (mapperNamespace != null) {
-                int mapperNamespaceOffset = (mapperNamespaceOffsetStr != null)
-                        ? Integer.parseInt(mapperNamespaceOffsetStr) : -1;
+                
+                int mapperNamespaceOffset = (mapperNamespaceOffsetStr != null)? Integer.parseInt(mapperNamespaceOffsetStr) : -1;
+               
                 List<XmlData> sqlTagList = MyBatisIndexer.getSqlTagData(mapperRoot);
 
-                MyBatisMapperData mybatisData = new MyBatisMapperData(
-                        mapperNamespace, mapperNamespaceOffset, sqlTagList);
+                MyBatisMapperData mybatisData = new MyBatisMapperData(mapperNamespace, mapperNamespaceOffset, sqlTagList);
 
                 lastResult = new MyBatisMapperXmlParseResult(snapshot, mybatisData);
             }
         }
+    }
+
+    /**
+     *
+     * @param mapperRoot
+     * @return
+     */
+    private static Map<String, String> getMapperTagData(XmlData mapperRoot) {
+        if (mapperRoot == null) {
+            return null;
+        }
+        List<XmlData> nsAttr = mapperRoot.select("mapper");
+        if (!nsAttr.isEmpty()) {
+            XmlData data = nsAttr.get(0);
+            Map<String, AttributeData> ns = data.getAttributes();
+            if (ns != null) {
+                AttributeData namespaceData = ns.get("namespace");
+                if (namespaceData != null) {
+                    Map<String, String> headerData = new HashMap<>();
+                    headerData.put("namespace", namespaceData.getValue());
+                    headerData.put("namespace_offset", String.valueOf(namespaceData.getValueoffset()));
+                    return headerData;
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -132,10 +159,10 @@ public class MyBatisParser extends Parser {
     }
 
     /**
-     * 
+     *
      * @param mapperFo
      * @param mappersConfig
-     * @return 
+     * @return
      */
     public static boolean matchesMapperFile(FileObject mapperFo, MappersConfig mappersConfig) {
         if (mapperFo == null || !mapperFo.isValid() || mappersConfig == null) {
@@ -150,10 +177,10 @@ public class MyBatisParser extends Parser {
     }
 
     /**
-     * 
+     *
      * @param mapperFo
      * @param entry
-     * @return 
+     * @return
      */
     private static boolean matchesMapperEntry(FileObject mapperFo, MappersConfig.MapperEntry entry) {
         if (mapperFo == null || !mapperFo.isValid() || entry == null || entry.getKind() == null) {
@@ -177,10 +204,10 @@ public class MyBatisParser extends Parser {
     }
 
     /**
-     * 
+     *
      * @param contextFo
      * @param resourcePath
-     * @return 
+     * @return
      */
     private static FileObject findResourceFileObject(FileObject contextFo, String resourcePath) {
         String normalized = resourcePath.startsWith("/") ? resourcePath.substring(1) : resourcePath;
@@ -214,9 +241,9 @@ public class MyBatisParser extends Parser {
     }
 
     /**
-     * 
+     *
      * @param urlStr
-     * @return 
+     * @return
      */
     private static FileObject resolveUrlFileObject(String urlStr) {
         try {
@@ -232,10 +259,10 @@ public class MyBatisParser extends Parser {
     }
 
     /**
-     * 
+     *
      * @param mapperFo
      * @param pkgName
-     * @return 
+     * @return
      */
     private static boolean matchesPackageFolder(FileObject mapperFo, String pkgName) {
         ClassPath srcCp = ClassPath.getClassPath(mapperFo, ClassPath.SOURCE);
@@ -249,12 +276,12 @@ public class MyBatisParser extends Parser {
     }
 
     /**
-     * 
+     *
      * @param mapperFo
      * @param classFqn
-     * @return 
+     * @return
      */
-    private static boolean matchesMapperClass(FileObject mapperFo, String classFqn) {
+    public static boolean matchesMapperClass(FileObject mapperFo, String classFqn) {
         String xmlPath = classFqn.replace('.', '/') + ".xml";
         FileObject expectedXml = findResourceFileObject(mapperFo, xmlPath);
         if (mapperFo.equals(expectedXml)) {

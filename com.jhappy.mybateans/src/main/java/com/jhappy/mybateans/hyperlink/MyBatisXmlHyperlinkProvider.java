@@ -1,7 +1,6 @@
 package com.jhappy.mybateans.hyperlink;
 
 import com.jhappy.mybateans.indexing.IndexUtil;
-import com.jhappy.mybateans.indexing.MyBatisIndexer;
 import com.jhappy.mybateans.util.NbUtil;
 import java.io.IOException;
 import java.util.EnumSet;

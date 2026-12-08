@@ -25,6 +25,8 @@ package com.jhappy.mybateans.hint;
 
 import com.jhappy.mybateans.hyperlink.MyBatisMapperHyperlinkProvider;
 import com.jhappy.mybateans.hyperlink.TargetLocation;
+import com.jhappy.mybateans.indexing.IndexUtil;
+import com.jhappy.mybateans.indexing.MappersConfig;
 import com.sun.source.util.TreePath;
 import java.io.IOException;
 import java.util.List;
@@ -71,6 +73,12 @@ public class MapperMethodHint {
 
         CompilationInfo compilationInfo = ctx.getInfo();
 
+        FileObject fileObject = compilationInfo.getFileObject();
+        Project project = FileOwnerQuery.getOwner(fileObject);
+        if (project == null) {
+            return null;
+        }
+
         javax.lang.model.element.Element element = compilationInfo.getTrees().getElement(ctx.getPath());
 
         if (element != null && element.getKind() == ElementKind.METHOD) {
@@ -84,7 +92,12 @@ public class MapperMethodHint {
 
                     String interfaceFqn = typeElement.getQualifiedName().toString();
 
-                    TargetLocation location = MyBatisMapperHyperlinkProvider.findMapperLocation(ctx.getInfo().getFileObject(), interfaceFqn, methodName);
+                    if (!isMapperClass(project, interfaceFqn)) {
+                        return null;
+                    }
+                    
+
+                    TargetLocation location = IndexUtil.findMapperLocation(project,interfaceFqn, methodName);
 
                     if (location == null) {
                         String[] possibleTags = {"select", "insert", "update", "delete"};
@@ -108,6 +121,67 @@ public class MapperMethodHint {
 
     }
 
+    public static boolean isMapperClass(Project project, String classFqn) {
+        if (project == null || classFqn == null || classFqn.isBlank()) {
+            return false;
+        }
+
+        MappersConfig mappersConfig = IndexUtil.getMappers(project);
+        if (mappersConfig == null || mappersConfig.getEntries() == null) {
+            return false;
+        }
+
+        String targetFqn = classFqn.trim();
+
+        for (MappersConfig.MapperEntry entry : mappersConfig.getEntries()) {
+            if (entry == null || entry.getKind() == null) {
+                continue;
+            }
+            String value = entry.getValue();
+            if (value == null || value.isBlank()) {
+                continue;
+            }
+            String normalizedValue = value.trim();
+
+            switch (entry.getKind()) {
+                case CLASS -> {
+                    if (targetFqn.equals(normalizedValue)) {
+                        return true;
+                    }
+                }
+                case PACKAGE -> {
+                    if (isInPackage(targetFqn, normalizedValue)) {
+                        return true;
+                    }
+                }
+                default -> {
+                    // RESOURCE / URL は必要に応じて補助判定を追加
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * 
+     * @param classFqn
+     * @param packageName
+     * @return 
+     */
+    private static boolean isInPackage(String classFqn, String packageName) {
+        String prefix = packageName + ".";
+        if (!classFqn.startsWith(prefix)) {
+            return false;
+        }
+        String remainder = classFqn.substring(prefix.length());
+        // パッケージ直下のクラスのみ対象にする場合（サブパッケージを含めるならこの行を外す）
+        return !remainder.isEmpty() && !remainder.contains(".");
+    }
+
+    /**
+     * 
+     */
     private static final class FixImpl extends JavaFix {
 
         private final String forcedTagName;
@@ -157,11 +231,11 @@ public class MapperMethodHint {
                 String methodName = method.getSimpleName().toString();
 
                 TypeElement typeElement = (TypeElement) method.getEnclosingElement();
-                String interfaceFqn = typeElement.getQualifiedName().toString();
+                String className = typeElement.getQualifiedName().toString();
                 Project project = FileOwnerQuery.getOwner(wc.getFileObject());
 
                 try {
-                    FileObject xmlFile = MyBatisMapperHyperlinkProvider.findMapperXmlFile(project, interfaceFqn);
+                    FileObject xmlFile = IndexUtil.findMapperXmlFile(project, className);
                     if (xmlFile != null) {
                         insertTagToXml(xmlFile, methodName, method, wc, forcedTagName);
                     }

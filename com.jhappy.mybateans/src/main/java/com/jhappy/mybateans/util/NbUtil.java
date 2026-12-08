@@ -31,56 +31,6 @@ public class NbUtil {
      */
     private static final Logger LOG = Logger.getLogger(NbUtil.class.getName());
 
-    private static final String KEY_TYPE_ALIAS_ALIAS = "typeAliases_typeAlias_alias";
-    private static final String KEY_TYPE_ALIAS_ALIAS_OFFSET = KEY_TYPE_ALIAS_ALIAS + "_offset";
-    private static final String KEY_TYPE_ALIAS_TYPE = "typeAliases_typeAlias_type";
-    private static final String KEY_TYPE_ALIAS_TYPE_OFFSET = KEY_TYPE_ALIAS_TYPE + "_offset";
-
-    private static final String KEY_TYPE_ALIAS_PACKAGE_NAME = "typeAliases_package_name";
-    private static final String KEY_TYPE_ALIAS_PACKAGE_NAME_OFFSET = KEY_TYPE_ALIAS_PACKAGE_NAME + "_offset";
-
-    public static void addTypeAliases(
-            IndexingSupport support,
-            Indexable indexable,
-            TypeAliasesConfig config
-    ) {
-        if (support == null || indexable == null || config == null) {
-            return;
-        }
-
-        for (TypeAliasesConfig.AliasEntry entry : config.getAliases()) {
-            if (entry == null) {
-                continue;
-            }
-            boolean hasAlias = entry.getAlias() != null && !entry.getAlias().isBlank();
-            boolean hasType = entry.getType() != null && !entry.getType().isBlank();
-            if (!hasAlias && !hasType) {
-                continue;
-            }
-
-            IndexDocument doc = support.createDocument(indexable);
-            if (hasAlias) {
-                doc.addPair(KEY_TYPE_ALIAS_ALIAS, entry.getAlias(), true, true);
-                doc.addPair(KEY_TYPE_ALIAS_ALIAS_OFFSET, String.valueOf(entry.getAliasOffset()), true, true);
-            }
-            if (hasType) {
-                doc.addPair(KEY_TYPE_ALIAS_TYPE, entry.getType(), true, true);
-                doc.addPair(KEY_TYPE_ALIAS_TYPE_OFFSET, String.valueOf(entry.getTypeOffset()), true, true);
-            }
-            support.addDocument(doc);
-        }
-
-        for (TypeAliasesConfig.PackageEntry pkg : config.getPackages()) {
-            if (pkg == null || pkg.getName() == null || pkg.getName().isBlank()) {
-                continue;
-            }
-
-            IndexDocument doc = support.createDocument(indexable);
-            doc.addPair(KEY_TYPE_ALIAS_PACKAGE_NAME, pkg.getName(), true, true);
-            doc.addPair(KEY_TYPE_ALIAS_PACKAGE_NAME_OFFSET, String.valueOf(pkg.getNameOffset()), true, true);
-            support.addDocument(doc);
-        }
-    }
 
     /**
      *

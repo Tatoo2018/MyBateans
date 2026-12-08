@@ -51,10 +51,7 @@ public class MyBatisIndexer extends CustomIndexer {
             Arrays.asList("select", "insert", "update", "delete", "resultMap", "sql")
     );
 
-    public static final String INDEX_KEY_MAPPER_ID = "mapper_id";
-    public static final String INDEX_KEY_MAPPER_ID_OFFSET = INDEX_KEY_MAPPER_ID + "_offset";
-    public static final String INDEX_KEY_MAPPER_NAMESPACE = "mapper_namespace";
-    public static final String INDEX_KEY_MAPPER_NAMESPACE_OFFSET = INDEX_KEY_MAPPER_NAMESPACE + "_offset";
+ 
 
     private record EntrySpec(String kind, String value, int offset, String specificKey) {}
 
@@ -217,16 +214,7 @@ public class MyBatisIndexer extends CustomIndexer {
         }
     }
 
-    private int parseOffset(String offsetStr) {
-        if (offsetStr == null || offsetStr.isBlank()) {
-            return -1;
-        }
-        try {
-            return Integer.parseInt(offsetStr);
-        } catch (NumberFormatException ex) {
-            return -1;
-        }
-    }
+
 
     /**
      *
@@ -384,32 +372,12 @@ public class MyBatisIndexer extends CustomIndexer {
         return sqlNodes;
     }
 
+    
     /**
-     *
-     * @param mapperRoot
-     * @return
+     * 
+     * @param fo
+     * @return 
      */
-    public static Map<String, String> getMapperTagData(XmlData mapperRoot) {
-        if (mapperRoot == null) {
-            return null;
-        }
-        List<XmlData> nsAttr = mapperRoot.select("mapper");
-        if (!nsAttr.isEmpty()) {
-            XmlData data = nsAttr.get(0);
-            Map<String, AttributeData> ns = data.getAttributes();
-            if (ns != null) {
-                AttributeData namespaceData = ns.get("namespace");
-                if (namespaceData != null) {
-                    Map<String, String> headerData = new HashMap<>();
-                    headerData.put(INDEX_KEY_MAPPER_NAMESPACE, namespaceData.getValue());
-                    headerData.put(INDEX_KEY_MAPPER_NAMESPACE_OFFSET, String.valueOf(namespaceData.getValueoffset()));
-                    return headerData;
-                }
-            }
-        }
-        return null;
-    }
-
     public static MyBatisMapperData parseMyBatisConfigXml(FileObject fo) {
         if (fo == null || !fo.isValid() || !isConfigXml(fo)) {
             return null;
