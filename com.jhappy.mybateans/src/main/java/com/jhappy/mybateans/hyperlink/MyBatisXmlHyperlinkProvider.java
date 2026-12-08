@@ -1,13 +1,10 @@
 package com.jhappy.mybateans.hyperlink;
 
+import com.jhappy.mybateans.indexing.IndexUtil;
 import com.jhappy.mybateans.indexing.MyBatisIndexer;
-import com.jhappy.mybateans.indexing.MyBatisIndexerFactory;
 import com.jhappy.mybateans.util.NbUtil;
 import java.io.IOException;
-import java.util.Collection;
 import java.util.EnumSet;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import javax.swing.text.Document;
 
@@ -35,8 +32,6 @@ import org.openide.text.Line;
 
 import org.netbeans.modules.editor.NbEditorUtilities;
 
-import org.netbeans.modules.parsing.spi.indexing.support.QuerySupport;
-import org.netbeans.modules.parsing.spi.indexing.support.IndexResult;
 
 import org.netbeans.api.java.source.ui.ElementOpen;
 import org.netbeans.api.project.FileOwnerQuery;
@@ -127,12 +122,21 @@ public class MyBatisXmlHyperlinkProvider implements HyperlinkProviderExt {
 
     }
 
+    /**
+     * mapper.xml内でresultType,parameterTypeなど別名がつかられる属性値が
+     * 妥当か否かを検証します。
+     * MyBatisの設定ファイルのtypeAliasesの設定に存在しない別名が付けられている場合false
+     * 
+     * @param xmlfile
+     * @param alias
+     * @return 
+     */
     public static boolean validateAlias(FileObject xmlfile, String alias) {
 
         Project project = FileOwnerQuery.getOwner(xmlfile);
 
-        TargetLocation configFo = findTypeAliasFQN(project, alias);
-        if (configFo != null) {
+        TargetLocation aliasOffsetOnMyBatisConfigXml = IndexUtil.getAliaseOffset(project, alias);
+        if (aliasOffsetOnMyBatisConfigXml != null) {
             return true;
         }
         String resolved = resolveFromPackages(xmlfile, alias);
@@ -140,17 +144,24 @@ public class MyBatisXmlHyperlinkProvider implements HyperlinkProviderExt {
             return true;
         }
 
-        boolean exists = MyBatisIndexer.existsJavaType(xmlfile, alias);
+        boolean exists = NbUtil.existsJavaType(xmlfile, alias);
 
         return exists;
     }
 
+    /**
+     * 
+     * @param project
+     * @param alias
+     * @param xmlfile
+     * @param doc 
+     */
     public static void jumpByClassOrAlias(Project project, String alias, FileObject xmlfile, Document doc) {
 
-        TargetLocation configFo = findTypeAliasFQN(project, alias);
-        if (configFo != null) {
+        TargetLocation aliasOffsetOnMyBatisConfigXml =  IndexUtil.getAliaseOffset(project, alias);
+        if (aliasOffsetOnMyBatisConfigXml != null) {
             try {
-                openAtEditor(configFo);
+                openAtEditor(aliasOffsetOnMyBatisConfigXml);
                 return;
             } catch (DataObjectNotFoundException ex) {
                 Exceptions.printStackTrace(ex);
@@ -173,7 +184,7 @@ public class MyBatisXmlHyperlinkProvider implements HyperlinkProviderExt {
 
         Project project = FileOwnerQuery.getOwner(xmlfile);
 
-        Set<String> packages = findTypeAliasPackages(project);
+        Set<String> packages = IndexUtil.getTypeAliasesPakages(project);
 
         try {
             ClasspathInfo cpInfo = ClasspathInfo.create(xmlfile);
@@ -204,51 +215,6 @@ public class MyBatisXmlHyperlinkProvider implements HyperlinkProviderExt {
         return null;
     }
 
-    /**
-     *
-     * @param xmlfile
-     * @param alias
-     * @return
-     */
-    public static TargetLocation findTypeAliasFQN(Project project, String alias) {
-
-        if (project == null) {
-            return null;
-        }
-
-        List<FileObject> roots = NbUtil.getRootsForSearch(project);
-
-        try {
-
-            QuerySupport querySupport = QuerySupport.forRoots(MyBatisIndexerFactory.INDEXER_NAME, MyBatisIndexerFactory.version, roots.toArray(new FileObject[0]));
-
-            //
-            Collection<? extends IndexResult> results;
-
-            results = querySupport.query("typeAlias", alias, QuerySupport.Kind.EXACT, "typeAlias", "typeAlias_offset", "typeAlias_fqn");
-
-            for (IndexResult r : results) {
-
-                FileObject xmlFile = r.getFile();
-
-                String offsetStr = r.getValue("typeAlias_offset");
-
-                String fqn = r.getValue("typeAlias_fqn");
-
-                int offset = (offsetStr != null) ? Integer.parseInt(offsetStr) : 0;
-
-                if (xmlFile != null) {
-                    return new TargetLocation(xmlFile, offset);
-                }
-
-            }
-
-        } catch (IOException ex) {
-            Exceptions.printStackTrace(ex);
-        }
-
-        return null;
-    }
 
     @Override
     public String getTooltipText(Document doc, int offset, HyperlinkType type) {
@@ -266,39 +232,7 @@ public class MyBatisXmlHyperlinkProvider implements HyperlinkProviderExt {
         return null;
     }
 
-    private static Set<String> findTypeAliasPackages(Project project) {
-        Set<String> packages = new HashSet<>();
-
-        if (project == null) {
-            return packages;
-        }
-
-        List<FileObject> roots = NbUtil.getRootsForSearch(project);
-
-        try {
-            QuerySupport qs = QuerySupport.forRoots(
-                    MyBatisIndexerFactory.INDEXER_NAME,
-                    MyBatisIndexerFactory.version,
-                    roots.toArray(new FileObject[0])
-            );
-
-            Collection<? extends IndexResult> results
-                    = qs.query("typeAlias_package", "", QuerySupport.Kind.PREFIX,
-                            "typeAlias_package");
-
-            for (IndexResult r : results) {
-                String pkg = r.getValue("typeAlias_package");
-                if (pkg != null) {
-                    packages.add(pkg);
-                }
-            }
-
-        } catch (IOException ex) {
-            Exceptions.printStackTrace(ex);
-        }
-
-        return packages;
-    }
+   
 
     /**
      *

@@ -24,12 +24,9 @@ public class MyBatisProjectOpenedHook extends ProjectOpenedHook {
 
     @Override
     protected void projectOpened() {
-        System.out.println(
-            "[MyBatis] Project opened: " + project.getProjectDirectory()
-        );
 
-        // 手動登録された config がある場合のみ監視・走査を開始する
-        if (MyBatisConfigWatcher.shouldScanProject(project)) {
+        // MyBatisプロジェクトの場合
+        if (MyBatisConfigWatcher.isMyBatisProject(project)) {
             MyBatisConfigWatcher.watchProjectRoots(project);
             Set<FileObject> configs = MyBatisConfigWatcher.getRegisteredConfigs(project);
             FileObject first = configs.isEmpty() ? null : configs.iterator().next();
@@ -42,6 +39,7 @@ public class MyBatisProjectOpenedHook extends ProjectOpenedHook {
         System.out.println(
             "[MyBatis] Project closed: " + project.getProjectDirectory()
         );
+        MyBatisIssueManager.clearByProject(project);
 
         MyBatisConfigWatcher.onProjectClosed(project);
     }

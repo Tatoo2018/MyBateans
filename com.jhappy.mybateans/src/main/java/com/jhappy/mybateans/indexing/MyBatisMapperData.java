@@ -2,6 +2,10 @@ package com.jhappy.mybateans.indexing;
 import com.jhappy.mybateans.util.xml.parser.XmlData;
 import java.util.List;
 
+/**
+ * 
+ * @author th
+ */
 public class MyBatisMapperData {
 
    

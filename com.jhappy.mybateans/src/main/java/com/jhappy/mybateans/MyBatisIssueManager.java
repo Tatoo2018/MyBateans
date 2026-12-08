@@ -9,6 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.netbeans.api.project.FileOwnerQuery;
+import org.netbeans.api.project.Project;
 import org.openide.filesystems.FileObject;
 import org.openide.windows.TopComponent;
 import org.openide.windows.WindowManager;
@@ -24,6 +26,7 @@ public final class MyBatisIssueManager {
     }
 
     public record FileIssues(
+            Project project,
             String filePath,
             String fileName,
             FileObject fileObject,
@@ -35,6 +38,7 @@ public final class MyBatisIssueManager {
     }
 
     public record IssueEntry(
+            Project project,
             String filePath,
             String fileName,
             FileObject fileObject,
@@ -42,7 +46,7 @@ public final class MyBatisIssueManager {
     ) {}
 
     /**
-     * 対象ファイルの検証結果を更新する。issues が空または null の場合は一覧から削除する。
+- 対象ファイルの検証結果を更新する。issues が空または null の場合は一覧から削除する。
      */
     public static synchronized void update(FileObject file, List<ValidationIssue> issues) {
         if (file == null) {
@@ -60,7 +64,9 @@ public final class MyBatisIssueManager {
             return;
         }
 
+        Project project = FileOwnerQuery.getOwner(file);
         FileIssues entry = new FileIssues(
+                project,
                 path,
                 file.getNameExt(),
                 file,
@@ -71,7 +77,7 @@ public final class MyBatisIssueManager {
     }
 
     /**
-     * FileObject 指定で対象ファイルの検証結果を削除する。
+- FileObject 指定で対象ファイルの検証結果を削除する。
      */
     public static synchronized void remove(FileObject file) {
         if (file == null) {
@@ -81,7 +87,7 @@ public final class MyBatisIssueManager {
     }
 
     /**
-     * ファイルパス指定で対象ファイルの検証結果を削除する。
+- ファイルパス指定で対象ファイルの検証結果を削除する。
      */
     public static synchronized void removeByPath(String path) {
         String normalized = normalizePath(path);
@@ -94,7 +100,7 @@ public final class MyBatisIssueManager {
     }
 
     /**
-     * 配下パスに一致する検証結果をまとめて削除する（ディレクトリ削除・ルート整理用）。
+- 配下パスに一致する検証結果をまとめて削除する（ディレクトリ削除・ルート整理用）。
      */
     public static synchronized void removeUnderPrefix(String dirPath) {
         String normalized = normalizePath(dirPath);
@@ -111,7 +117,22 @@ public final class MyBatisIssueManager {
     }
 
     /**
-     * 全ファイル分のエラーをフラットな一覧スナップショットとして取得する。
+- 指定プロジェクトに紐づく検証結果をまとめて削除する。
+     */
+    public static synchronized void clearByProject(Project project) {
+        if (project == null || ISSUES_BY_PATH.isEmpty()) {
+            return;
+        }
+        boolean removed = ISSUES_BY_PATH.entrySet().removeIf(
+                entry -> Objects.equals(entry.getValue().project(), project)
+        );
+        if (removed) {
+            notifyUiAsync();
+        }
+    }
+
+    /**
+- 全ファイル分のエラーをフラットな一覧スナップショットとして取得する。
      */
     public static synchronized List<IssueEntry> getAllIssues() {
         if (ISSUES_BY_PATH.isEmpty()) {
@@ -120,14 +141,20 @@ public final class MyBatisIssueManager {
         List<IssueEntry> result = new ArrayList<>();
         for (FileIssues fi : ISSUES_BY_PATH.values()) {
             for (ValidationIssue issue : fi.issues()) {
-                result.add(new IssueEntry(fi.filePath(), fi.fileName(), fi.fileObject(), issue));
+                result.add(new IssueEntry(
+                        fi.project(),
+                        fi.filePath(),
+                        fi.fileName(),
+                        fi.fileObject(),
+                        issue
+                ));
             }
         }
         return Collections.unmodifiableList(result);
     }
 
     /**
-     * 保持中の全エラーをクリアする。
+- 保持中の全エラーをクリアする。
      */
     public static synchronized void clearAll() {
         if (!ISSUES_BY_PATH.isEmpty()) {

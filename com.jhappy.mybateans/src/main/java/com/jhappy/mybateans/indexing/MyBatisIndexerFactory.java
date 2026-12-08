@@ -10,32 +10,23 @@ import org.netbeans.modules.parsing.spi.indexing.Context;
 import org.netbeans.modules.parsing.spi.indexing.support.IndexingSupport;
 import org.openide.util.Exceptions;
 
-/**
- * CustomIndexerFactory for XML files. * NOTE ON MIME TYPE: We use an empty
- * string for mimeType ("") and set position = 1 to bypass the strict MIME
- * filtering and caching logic of the NetBeans Indexing Engine. Explicitly using
- * "text/xml" often causes this indexer to be skipped if the internal indexing
- * system determines the file has already been processed by the standard XML
- * indexer or if there is a MIME type mismatch. * By using an empty mimeType, we
- * ensure the 'index' method is reliably called for all files, allowing us to
- * manually filter for MyBatis-specific XML files within the indexer
- * implementation.
- *
- * * @author th
- */
 import org.openide.util.lookup.ServiceProvider;
 
+/**
+ * 
+ * @author th
+ */
 @ServiceProvider(service = CustomIndexerFactory.class)
 public class MyBatisIndexerFactory extends CustomIndexerFactory {
-
-    public static int version = 14;
-    public static String INDEXER_NAME = "MyBatisIndexer14";
+    
+    /**
+     * 
+     */
     private static final Logger LOG = Logger.getLogger(MyBatisIndexerFactory.class.getName());
 
     @Override
     public CustomIndexer createIndexer() {
         return new MyBatisIndexer();
-
     }
 
     @Override
@@ -45,12 +36,12 @@ public class MyBatisIndexerFactory extends CustomIndexerFactory {
 
     @Override
     public String getIndexerName() {
-        return INDEXER_NAME;
+        return IndexUtil.INDEXER_NAME;
     }
 
     @Override
     public int getIndexVersion() {
-        return version;
+        return IndexUtil.version;
     }
 
     @Override

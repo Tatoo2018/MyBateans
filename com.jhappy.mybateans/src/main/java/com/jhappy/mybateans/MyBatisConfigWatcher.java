@@ -41,6 +41,9 @@ public class MyBatisConfigWatcher {
     private static final ConcurrentHashMap<FileObject, RequestProcessor.Task> MAPPER_TASKS
             = new ConcurrentHashMap<>();
 
+    private static final ConcurrentHashMap<Project, Set<java.io.File>> WATCHED_FILES_BY_PROJECT
+            = new ConcurrentHashMap<>();
+
     private static final FileChangeAdapter LISTENER = new FileChangeAdapter() {
         @Override
         public void fileDataCreated(FileEvent fe) {
@@ -78,7 +81,11 @@ public class MyBatisConfigWatcher {
             if (project != null) {
                 Set<FileObject> configs = REGISTERED_CONFIGS.get(project);
                 if (configs != null && configs.remove(deleted)) {
-                    restart(project, deleted);
+                    if (!isMyBatisProject(project)) {
+                        cleanupInactiveProject(project, true);
+                    } else {
+                        restart(project, deleted);
+                    }
                 }
             }
         }
@@ -97,13 +104,13 @@ public class MyBatisConfigWatcher {
             return;
         }
         Project project = FileOwnerQuery.getOwner(configFo);
-        registerConfig(project, configFo);
+        registerMyBatisConfigXml(project, configFo);
     }
 
     /**
-     * プロジェクトと設定ファイルを紐づけて明示登録し、走査を開始する。
+     * MyBatisの設定xmlファイルを登録
      */
-    public static void registerConfig(Project project, FileObject configFo) {
+    public static void registerMyBatisConfigXml(Project project, FileObject configFo) {
         if (project == null || configFo == null) {
             return;
         }
@@ -116,9 +123,9 @@ public class MyBatisConfigWatcher {
     }
 
     /**
-     * 登録済みの設定ファイルを解除し、残りがなければ走査対象外とする。
+     * 登録済みの設定ファイルを解除し、残りがなければ監視解除・Issue削除・再インデックスを行う。
      */
-    public static void unregisterConfig(Project project, FileObject configFo) {
+    public static void unregisterMyBatisConfigXml(Project project, FileObject configFo) {
         if (project == null || configFo == null) {
             return;
         }
@@ -129,6 +136,12 @@ public class MyBatisConfigWatcher {
                 REGISTERED_CONFIGS.remove(project);
             }
         }
+
+        if (!isMyBatisProject(project)) {
+            cleanupInactiveProject(project, true);
+            return;
+        }
+
         restart(project, configFo);
     }
 
@@ -140,13 +153,13 @@ public class MyBatisConfigWatcher {
             return;
         }
         REGISTERED_CONFIGS.remove(project);
-        restart(project, null);
+        cleanupInactiveProject(project, true);
     }
 
     /**
-     * プロジェクトを走査・検証対象とするか（有効な登録済み config があるか）を判定する。
+     * MyBatisの設定xmlファイル有無によって projectがMyBatisを使っているか否かを判定
      */
-    public static boolean shouldScanProject(Project project) {
+    public static boolean isMyBatisProject(Project project) {
         if (project == null) {
             return false;
         }
@@ -173,9 +186,6 @@ public class MyBatisConfigWatcher {
         return Collections.unmodifiableSet(configs);
     }
 
-    /**
-     * プロジェクトルート群の再帰監視を開始する。
-     */
     public static void watchProjectRoots(Project project) {
         if (project == null) {
             return;
@@ -184,13 +194,82 @@ public class MyBatisConfigWatcher {
         if (roots == null) {
             return;
         }
+
+        Set<java.io.File> projectFiles = WATCHED_FILES_BY_PROJECT.computeIfAbsent(
+                project, p -> ConcurrentHashMap.newKeySet());
+
         for (FileObject root : roots) {
-            if (root != null && root.isValid() && WATCHED_ROOTS.add(root)) {
+            if (root != null && root.isValid()) {
+                WATCHED_ROOTS.add(root);
                 java.io.File rootFile = FileUtil.toFile(root);
-                if (rootFile != null) {
+                if (rootFile != null && projectFiles.add(rootFile)) {
                     FileUtil.addRecursiveListener(LISTENER, rootFile);
                 }
             }
+        }
+    }
+
+    public static void unwatchProjectRoots(Project project) {
+        if (project == null) {
+            return;
+        }
+        Set<java.io.File> projectFiles = WATCHED_FILES_BY_PROJECT.remove(project);
+        if (projectFiles != null) {
+            for (java.io.File rootFile : projectFiles) {
+                if (rootFile != null) {
+                    FileUtil.removeRecursiveListener(LISTENER, rootFile);
+                }
+            }
+        }
+        List<FileObject> roots = NbUtil.getRootsForSearch(project);
+        if (roots != null) {
+            WATCHED_ROOTS.removeAll(roots);
+        }
+    }
+
+    /**
+     * プロジェクトの検索対象ルートに対してインデックス再生成を実行する。
+     */
+    public static void refreshIndex(Project project) {
+        if (project == null) {
+            return;
+        }
+        List<FileObject> roots = NbUtil.getRootsForSearch(project);
+        if (roots == null || roots.isEmpty()) {
+            return;
+        }
+
+        for (FileObject root : roots) {
+            if (root != null && root.isValid()) {
+                try {
+                    IndexingManager.getDefault().refreshIndexAndWait(
+                            root.toURL(), null, true, false);
+                } catch (Exception ex) {
+                    Exceptions.printStackTrace(ex);
+                }
+            }
+        }
+    }
+
+    /**
+     * バックグラウンドスレッドでプロジェクトのインデックス再生成を実行する。
+     */
+    public static void requestRefreshIndex(Project project) {
+        if (project == null) {
+            return;
+        }
+        RP.post(() -> refreshIndex(project));
+    }
+
+    private static void cleanupInactiveProject(Project project, boolean refreshIndexAfter) {
+        RequestProcessor.Task active = ACTIVE_TASKS.remove(project);
+        if (active != null) {
+            active.cancel();
+        }
+        unwatchProjectRoots(project);
+        MyBatisIssueManager.clearByProject(project);
+        if (refreshIndexAfter) {
+            requestRefreshIndex(project);
         }
     }
 
@@ -215,6 +294,7 @@ public class MyBatisConfigWatcher {
         if (project == null) {
             return;
         }
+
         watchProjectRoots(project);
 
         // 手動登録された config 自体の変更ならプロジェクト全体を起点に再走査
@@ -226,7 +306,7 @@ public class MyBatisConfigWatcher {
         }
 
         // 登録済み config がないプロジェクトは走査しない
-        if (!shouldScanProject(project)) {
+        if (!isMyBatisProject(project)) {
             cancelMapperTask(fo);
             MyBatisIssueManager.remove(fo);
             MyBatisIssueManager.removeByPath(fo.getPath());
@@ -250,7 +330,7 @@ public class MyBatisConfigWatcher {
             return;
         }
         Project project = FileOwnerQuery.getOwner(mapperFo);
-        if (!mapperFo.isValid() || !shouldScanProject(project) || !MyBatisIndexer.isRegisteredMapperXml(mapperFo)) {
+        if (!mapperFo.isValid() || !isMyBatisProject(project) || !MyBatisIndexer.isRegisteredMapperXml(mapperFo)) {
             cancelMapperTask(mapperFo);
             MyBatisIssueManager.remove(mapperFo);
             MyBatisIssueManager.removeByPath(mapperFo.getPath());
@@ -265,7 +345,7 @@ public class MyBatisConfigWatcher {
         RequestProcessor.Task task = RP.create(() -> {
             try {
                 Project currentProject = FileOwnerQuery.getOwner(mapperFo);
-                if (!mapperFo.isValid() || !shouldScanProject(currentProject) || !MyBatisIndexer.isRegisteredMapperXml(mapperFo)) {
+                if (!mapperFo.isValid() || !isMyBatisProject(currentProject) || !MyBatisIndexer.isRegisteredMapperXml(mapperFo)) {
                     MyBatisIssueManager.remove(mapperFo);
                     MyBatisIssueManager.removeByPath(mapperFo.getPath());
                     return;
@@ -302,20 +382,19 @@ public class MyBatisConfigWatcher {
             existing.cancel();
         }
 
-        RequestProcessor.Task newTask = RP.create(() -> runCycle(project, triggeredConfig));
+        RequestProcessor.Task newTask = RP.create(() -> run(project));
         ACTIVE_TASKS.put(project, newTask);
 
         // 少し待って連続保存・連続編集をまとめてから開始
         newTask.schedule(250);
     }
 
-    private static void runCycle(Project project, FileObject triggeredConfig) {
+    private static void run(Project project) {
         if (project == null) {
             return;
         }
 
-        // 手動登録された config が存在するかで走査可否を判定
-        if (!shouldScanProject(project)) {
+        if (!isMyBatisProject(project)) {
             return;
         }
 
@@ -324,51 +403,41 @@ public class MyBatisConfigWatcher {
             return;
         }
 
-        // 1. インデックス最新化
-        try {
-            for (FileObject root : roots) {
-                if (root != null && root.isValid()) {
-                    IndexingManager.getDefault().refreshIndexAndWait(
-                            root.toURL(), null, true, false);
-                }
-            }
-        } catch (Exception ex) {
-            Exceptions.printStackTrace(ex);
-        }
+        refreshIndex(project);
 
-        // 2. プロジェクト内の登録済み mapper.xml を再検証
-        Set<FileObject> mapperXmls = new HashSet<>();
+        // 2. プロジェクト内の XML を再評価
+        Set<FileObject> xmlFiles = new HashSet<>();
         for (FileObject root : roots) {
             if (root != null && root.isValid()) {
-                collectMapperXmls(root, mapperXmls);
+                collectAllXml(root, xmlFiles);
             }
         }
 
-        for (FileObject mapperFo : mapperXmls) {
-            if (mapperFo != null && mapperFo.isValid() && MyBatisIndexer.isRegisteredMapperXml(mapperFo)) {
-                reparseMapperXml(mapperFo);
+        for (FileObject xmlFile : xmlFiles) {
+            if (xmlFile != null && xmlFile.isValid() && MyBatisIndexer.isRegisteredMapperXml(xmlFile)) {
+                reparseMapperXml(xmlFile);
             } else {
-                cancelMapperTask(mapperFo);
-                MyBatisIssueManager.remove(mapperFo);
-                if (mapperFo != null) {
-                    MyBatisIssueManager.removeByPath(mapperFo.getPath());
+                cancelMapperTask(xmlFile);
+                MyBatisIssueManager.remove(xmlFile);
+                if (xmlFile != null) {
+                    MyBatisIssueManager.removeByPath(xmlFile.getPath());
                 }
             }
         }
     }
 
-    private static void collectMapperXmls(FileObject root, Set<FileObject> out) {
+    private static void collectAllXml(FileObject root, Set<FileObject> out) {
         if (root == null || !root.isValid()) {
             return;
         }
         if (root.isData()) {
-            if ("xml".equalsIgnoreCase(root.getExt()) && MyBatisIndexer.isRegisteredMapperXml(root)) {
+            if ("xml".equalsIgnoreCase(root.getExt())) {
                 out.add(root);
             }
             return;
         }
         for (FileObject child : root.getChildren()) {
-            collectMapperXmls(child, out);
+            collectAllXml(child, out);
         }
     }
 
@@ -401,9 +470,6 @@ public class MyBatisConfigWatcher {
         if (project == null) {
             return;
         }
-        RequestProcessor.Task active = ACTIVE_TASKS.remove(project);
-        if (active != null) {
-            active.cancel();
-        }
+        cleanupInactiveProject(project, false);
     }
 }

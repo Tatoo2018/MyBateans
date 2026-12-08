@@ -22,6 +22,9 @@ import org.openide.util.Utilities;
     @ActionReference(path = "Menu/Edit", position = 100)
 
 })
+/**
+ * 
+ */
 public final class LogParseAction implements ActionListener {
 
     @Override

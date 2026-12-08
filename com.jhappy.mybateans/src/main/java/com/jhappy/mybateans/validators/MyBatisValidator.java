@@ -3,6 +3,7 @@ package com.jhappy.mybateans.validators;
 import com.jhappy.mybateans.hyperlink.MyBatisXmlHyperlinkProvider;
 import com.jhappy.mybateans.indexing.MyBatisMapperData;
 import com.jhappy.mybateans.indexing.MyBatisIndexer;
+import com.jhappy.mybateans.util.NbUtil;
 import com.jhappy.mybateans.util.xml.parser.AttributeData;
 import com.jhappy.mybateans.util.xml.parser.XmlData;
 
@@ -83,6 +84,12 @@ public final class MyBatisValidator {
         return List.copyOf(issues);
     }
 
+    /**
+     * 
+     * @param fo
+     * @param result
+     * @param issues 
+     */
     private static void validateConfig(
             FileObject fo,
             MyBatisConfigXmlParserResult result,
@@ -96,7 +103,7 @@ public final class MyBatisValidator {
 
             String alias = attr.getValue();
 
-            if (!MyBatisIndexer.existsJavaType(fo, alias)) {
+            if (!NbUtil.existsJavaType(fo, alias)) {
                 addIssue(issues, fo, alias,
                         attr.getValueoffset(),
                         alias + " is not found as Alias or JavaType");
@@ -119,6 +126,12 @@ public final class MyBatisValidator {
         }
     }
 
+    /**
+     * 
+     * @param fo
+     * @param result
+     * @param issues 
+     */
     private static void validateMapper(
             FileObject fo,
             MyBatisMapperXmlParseResult result,
@@ -136,7 +149,7 @@ public final class MyBatisValidator {
             return;
         }
 
-        if (!MyBatisIndexer.existsJavaType(fo, namespace)) {
+        if (!NbUtil.existsJavaType(fo, namespace)) {
 
             addIssue(
                     issues,
@@ -172,6 +185,12 @@ public final class MyBatisValidator {
         }
     }
 
+    /**
+     * 
+     * @param fo
+     * @param tagData
+     * @param issues 
+     */
     private static void validateTypes(
             FileObject fo,
             XmlData tagData,
@@ -227,6 +246,15 @@ public final class MyBatisValidator {
         }
     }
 
+    /**
+     * 
+     * @param fo
+     * @param tagName
+     * @param tagData
+     * @param ids
+     * @param duplicatedIds
+     * @param issues 
+     */
     private static void validateDuplicateId(
             FileObject fo,
             String tagName,
@@ -280,6 +308,12 @@ public final class MyBatisValidator {
         ));
     }
 
+    /**
+     * 
+     * @param value
+     * @param fo
+     * @return 
+     */
     private static boolean isInvalidAlias(String value, FileObject fo) {
 
         if (DEFAULT_ALIASES.contains(value.toLowerCase(Locale.ROOT))) {
@@ -289,6 +323,12 @@ public final class MyBatisValidator {
         return !MyBatisXmlHyperlinkProvider.validateAlias(fo, value);
     }
 
+    /**
+     * 
+     * @param fo
+     * @param fqn
+     * @return 
+     */
     private static Set<String> getJavaMethods(
             FileObject fo,
             String fqn) {

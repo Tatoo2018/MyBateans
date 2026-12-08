@@ -1,6 +1,6 @@
 package com.jhappy.mybateans.hyperlink;
 
-import com.jhappy.mybateans.indexing.MyBatisIndexerFactory;
+import com.jhappy.mybateans.indexing.IndexUtil;
 import com.jhappy.mybateans.indexing.MyBatisIndexer;
 import com.jhappy.mybateans.util.NbUtil;
 import com.sun.source.util.TreePath;
@@ -169,18 +169,18 @@ public class MyBatisMapperHyperlinkProvider implements HyperlinkProviderExt {
      * @return
      * @throws IOException
      */
-    public static TargetLocation findMapperLocation(FileObject javaFO, String namespace, String id) throws IOException {
+    public static TargetLocation findMapperLocation(FileObject javaFO, String className, String methodName) throws IOException {
 
         Project project = FileOwnerQuery.getOwner(javaFO);
         if (project == null) {
             return null;
         }
 
-        Collection<? extends IndexResult> results = findMapperData(project, namespace);
+        Collection<? extends IndexResult> results = findMapperData(project, className);
 
         for (IndexResult result : results) {
 
-            if (id == null) {
+            if (methodName == null) {
 
                 FileObject xmlFile = result.getFile();
 
@@ -193,7 +193,7 @@ public class MyBatisMapperHyperlinkProvider implements HyperlinkProviderExt {
 
                 String[] ids = result.getValues(MyBatisIndexer.INDEX_KEY_MAPPER_ID);
                 for (String currentId : ids) {
-                    if (id.equals(currentId)) {
+                    if (methodName.equals(currentId)) {
 
                         String offsetStr = result.getValue(MyBatisIndexer.INDEX_KEY_MAPPER_ID_OFFSET);
                         int offset = (offsetStr != null) ? Integer.parseInt(offsetStr) : -1;
@@ -226,7 +226,7 @@ public class MyBatisMapperHyperlinkProvider implements HyperlinkProviderExt {
 
     private static Collection<? extends IndexResult> findMapperData(Project project, String namespace) throws IOException {
         List<FileObject> roots = NbUtil.getRootsForSearch(project);
-        QuerySupport querySupport = QuerySupport.forRoots(MyBatisIndexerFactory.INDEXER_NAME, MyBatisIndexerFactory.version, roots.toArray(new FileObject[0]));
+        QuerySupport querySupport = QuerySupport.forRoots(IndexUtil.INDEXER_NAME, IndexUtil.version, roots.toArray(new FileObject[0]));
         Collection<? extends IndexResult> results = querySupport.query(MyBatisIndexer.INDEX_KEY_MAPPER_NAMESPACE, namespace, QuerySupport.Kind.EXACT);
         return results;
     }

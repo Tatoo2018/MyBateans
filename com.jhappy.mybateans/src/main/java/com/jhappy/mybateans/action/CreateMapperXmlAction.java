@@ -42,12 +42,27 @@ import org.openide.util.NbBundle;
 })
 public class CreateMapperXmlAction implements ActionListener {
 
+    /**
+     * 
+     */
     private final List<DataObject> context;
 
+    /**
+     * 
+     * @param context 
+     */
     public CreateMapperXmlAction(List<DataObject> context) {
         this.context = context;
     }
 
+    /**
+     * 
+     * @param targetFolder
+     * @param fileName
+     * @param ext
+     * @param content
+     * @throws IOException 
+     */
     private void createFile(DataFolder targetFolder, String fileName, String ext, String content) throws IOException {
         String fullFileName = fileName + "." + ext;
         FileObject folderFO = targetFolder.getPrimaryFile();
@@ -80,6 +95,11 @@ public class CreateMapperXmlAction implements ActionListener {
         });
     }
 
+    /**
+     * 
+     * @param str
+     * @return 
+     */
     public String camelToSnake(String str) {
         return str.replaceAll("([a-z])([A-Z]+)", "$1_$2").toLowerCase();
     }
@@ -132,6 +152,14 @@ public class CreateMapperXmlAction implements ActionListener {
         }
     }
 
+    /**
+     * 
+     * @param targetFolder
+     * @param className
+     * @param fqn
+     * @param tableName
+     * @param columns 
+     */
     private void generateXml(DataFolder targetFolder, String className, String fqn, String tableName, List<Map<String, String>> columns) {
         try {
 
@@ -154,6 +182,13 @@ public class CreateMapperXmlAction implements ActionListener {
         }
     }
 
+    /**
+     * 
+     * @param targetFolder
+     * @param className
+     * @param packageName
+     * @param tableName 
+     */
     private void generateJavaMapper(DataFolder targetFolder, String className, String packageName, String tableName) {
         try {
 
@@ -175,6 +210,14 @@ public class CreateMapperXmlAction implements ActionListener {
         }
     }
 
+    /**
+     * 
+     * @param templateStr
+     * @param params
+     * @param fileName
+     * @return
+     * @throws Exception 
+     */
     public static String applyTemplate(String templateStr, Map<String, Object> params, String fileName) throws Exception {
         ScriptEngineManager manager = new ScriptEngineManager();
         ScriptEngine engine = manager.getEngineByName("freemarker");
