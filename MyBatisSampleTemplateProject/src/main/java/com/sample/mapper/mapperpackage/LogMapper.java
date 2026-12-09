@@ -17,8 +17,6 @@ import java.util.List;
 public interface LogMapper {
     
     Integer insert(Log log);
-
-    Integer delete(@Param("id") Integer id);
     
     Integer getMaxId();
 

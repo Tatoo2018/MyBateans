@@ -2,6 +2,7 @@ package com.sample.service.util;
 
 import com.sample.dbmodel.Log;
 import com.sample.mapper.mapperpackage.LogMapper;
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Date;
+import org.apache.ibatis.exceptions.PersistenceException;
 import org.apache.ibatis.io.Resources;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -36,12 +38,21 @@ public class BaseServlet extends HttpServlet {
 
         req.setCharacterEncoding("UTF-8");
 
-        try (SqlSession session = factory.openSession()) {
-            insertLog(session, req, "doGet");
+        try {
 
-            executeGet(req, resp, session);
+            try (SqlSession session = factory.openSession()) {
+                insertLog(session, req, "doGet");
 
-            session.commit();
+                executeGet(req, resp, session);
+
+                session.commit();
+            }
+        } catch (PersistenceException e) {
+
+            req.setAttribute("errorMessage", e.getMessage());
+            RequestDispatcher rd = req.getRequestDispatcher("/error.jsp");
+            rd.forward(req, resp);
+
         }
 
     }

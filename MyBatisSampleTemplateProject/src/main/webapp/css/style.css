@@ -181,3 +181,17 @@ body{
 .main{
     padding:10px;
 }
+
+.errorMessage{
+        background-color: white;
+    color: red;
+    margin: 10px auto;
+    max-width: 500px;
+    padding: 20px;
+    border: 1px solid gray;
+    
+    
+    
+}
+
+
