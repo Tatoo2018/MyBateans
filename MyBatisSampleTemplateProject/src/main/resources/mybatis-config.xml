@@ -34,6 +34,7 @@
     <mappers>
          <mapper class="com.sample.mapper.java.TodoMapper"/>
         <mapper resource="com/sample/mapper/xml/TodoMapper.xml"/>
+        <package name="com.sample.mapper.mapperpackage"/>
     </mappers>
   
 </configuration>

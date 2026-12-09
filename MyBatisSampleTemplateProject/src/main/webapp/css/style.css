@@ -1,5 +1,6 @@
 body{
     background-color: #f2fff2;
+    margin:0;
 }
 
 .link{
@@ -159,4 +160,24 @@ body{
     min-width: 70px;
     border-radius: 20px;
     display: inline-block;
+}
+
+.headermenu{
+        background: #232323;
+    padding: 15px 4px;
+    margin: 0 0 20px 0;
+}
+
+.headermenuitem{
+   
+    color: #ededed;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 10px 4px;
+    margin: 0 4px;
+
+}
+
+.main{
+    padding:10px;
 }

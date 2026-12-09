@@ -7,9 +7,15 @@
     </head>
 
     <body>
+        <div class="headermenu">
+           <a href="${pageContext.request.contextPath}" class="headermenuitem">HOME</a>
+           <a href="${pageContext.request.contextPath}/log" class="headermenuitem">ログ一覧</a>
+        </div>
+        
+        <div class="main">
 
         <form action="${pageContext.request.contextPath}/" method="GET">
-            Title: <input type="text" class="search-text" name="title" value="<c:out value='${param.title}' />">
+            Title : <input type="text" class="search-text" name="title" value="<c:out value='${param.title}' />">
             <button type="submit" class="button">Search</button>     
         </form>
 
@@ -87,7 +93,7 @@
         <c:if test="${isExistTable == 'false'}">
             <div class="messagebox">
                 <div class="messageboxmessage">
-                    TODOS TABLE doesn't exist.<br>
+                    TODOS TABLE OR LOG TABLE doesn't exist.<br>
                     Please create this table on database.
                 </div>
                 <div class="messageboxsql">     
@@ -98,9 +104,16 @@
                     due_date DATE,<br>
                     is_completed SMALLINT DEFAULT 0 NOT NULL,<br>
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP<br>
-                    );
+                    );<br><br>
+                    CREATE TABLE LOG (<br>
+    ID INTEGER NOT NULL,<br>
+    DESCRIPTION VARCHAR(255),<br>
+    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,<br>
+    CONSTRAINT PK_LOG PRIMARY KEY (ID)<br>
+);
                 </div>
             </div>
         </c:if>
+          </div>
     </body>
 </html>

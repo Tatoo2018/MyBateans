@@ -44,6 +44,6 @@
     <select id="checkTableExists" resultType="integer">
         SELECT COUNT(*) 
         FROM SYS.SYSTABLES 
-        WHERE TABLENAME = 'TODO'
+        WHERE TABLENAME = 'TODO' 
     </select>
 </mapper>

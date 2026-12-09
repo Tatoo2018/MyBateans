@@ -6,52 +6,56 @@
     </head>
 
     <body>
-        <div>
-            <a class="link" href="${pageContext.request.contextPath}/">&lt;&lt; Go To Search Screen</a>
+             <div class="headermenu">
+           <a href="${pageContext.request.contextPath}" class="headermenuitem">HOME</a>
+           <a href="${pageContext.request.contextPath}/log" class="headermenuitem">ログ一覧</a>
         </div>
+        
 
-        <form action="${pageContext.request.contextPath}/" method="POST" class="formbox">
-            <div class="form-title">Register Todo</div>
+        <div class="main">
+            <form action="${pageContext.request.contextPath}/" method="POST" class="formbox">
+                <div class="form-title">Register Todo</div>
 
-            <div class="row"> 
-                <div class="formlabel">ID:</div>
-                <div class="forminput">
-                    <c:choose>
-                        <c:when test="${not empty todo.id}">
-                            <c:out value="${todo.id}" /> (Next ID)
-                        </c:when>
-                        <c:otherwise>
-                            Auto-increment
-                        </c:otherwise>
-                    </c:choose>
+                <div class="row"> 
+                    <div class="formlabel">ID:</div>
+                    <div class="forminput">
+                        <c:choose>
+                            <c:when test="${not empty todo.id}">
+                                <c:out value="${todo.id}" /> (Next ID)
+                            </c:when>
+                            <c:otherwise>
+                                Auto-increment
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
                 </div>
-            </div>
 
-            <%-- Title --%>
-            <div class="row"> 
-                <div class="formlabel">Title:</div>
-                <div class="forminput">
-                    <input type="text" name="title" value="<c:out value='${todo.title}' />" required>  
+                <%-- Title --%>
+                <div class="row"> 
+                    <div class="formlabel">Title:</div>
+                    <div class="forminput">
+                        <input type="text" name="title" value="<c:out value='${todo.title}' />" required>  
+                    </div>
                 </div>
-            </div>
 
-            <%-- Description --%>
-            <div class="row"> 
-                <div class="formlabel">Description:</div>
-                <div class="forminput">
-                    <textarea class="descriptiontext" name="description"><c:out value="${todo.description}" /></textarea>
+                <%-- Description --%>
+                <div class="row"> 
+                    <div class="formlabel">Description:</div>
+                    <div class="forminput">
+                        <textarea class="descriptiontext" name="description"><c:out value="${todo.description}" /></textarea>
+                    </div>
                 </div>
-            </div>
 
-            <%-- Due Date --%>
-            <div class="row">
-                <div class="formlabel">Due Date:</div>
-                <div class="forminput">
-                    <input type="date" style="font-size:16px;" name="dueDate" value="<c:out value='${todo.dueDate}' />">
+                <%-- Due Date --%>
+                <div class="row">
+                    <div class="formlabel">Due Date:</div>
+                    <div class="forminput">
+                        <input type="date" style="font-size:16px;" name="dueDate" value="<c:out value='${todo.dueDate}' />">
+                    </div>
                 </div>
-            </div>
 
-            <input type="submit" class="button savebutton" value="Save Data">
-        </form>
+                <input type="submit" class="button savebutton" value="Save Data">
+            </form>
+        </div>
     </body>
 </html>
