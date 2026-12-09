@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashMap;
 import java.util.Map;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.apache.ibatis.io.Resources;
@@ -178,6 +179,10 @@ public class BaseServlet extends HttpServlet {
         log.setId(id);
         log.setDescription(message);
 
-        logMapper.insert(log);
+        Map<String, Object> param = new HashMap<>();
+        param.put("id", id);
+        param.put("description", message);
+        
+        session.insert("com.sample.mapper.mapperpackage.LogMapper.insert", param);
     }
 }

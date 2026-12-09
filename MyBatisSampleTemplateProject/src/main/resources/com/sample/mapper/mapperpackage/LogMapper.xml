@@ -16,7 +16,7 @@
         ORDER BY ${sortColumn} DESC
     </select>
 
-    <insert id="insert" parameterType="Log">
+    <insert id="insert" parameterType="map">
         INSERT INTO LOG (ID, DESCRIPTION)
         VALUES (#{id}, #{description})
     </insert>
