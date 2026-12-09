@@ -12,13 +12,48 @@
             <a href="${pageContext.request.contextPath}" class="headermenuitem">HOME</a>
             <a href="${pageContext.request.contextPath}/log" class="headermenuitem">ログ一覧</a>
         </div>
-        
-      
 
-<c:if test="${not empty errorMessage}">
+
+
+        <c:if test="${not empty errorMessage}">
             <div class="errorMessage">
                 <c:out value="${errorMessage}" />
             </div>
+
+            <section class="db-requirement">
+                <h2>Database Connection Required</h2>
+                <p>
+                    This application requires an <strong>Apache Derby (JavaDB)</strong> Network Server to be running
+                    and reachable with the configured database connection.
+                </p>
+
+                <h3>Connection Requirements (Current Configuration)</h3>
+                <dl>
+                    <dt>Driver</dt>
+                    <dd><code>org.apache.derby.jdbc.ClientDriver</code></dd>
+
+                    <dt>JDBC URL</dt>
+                    <dd><code>jdbc:derby://localhost:1527/sample</code></dd>
+
+                    <dt>Host / Port</dt>
+                    <dd><code>localhost</code> (Port: <code>1527</code>)</dd>
+
+                    <dt>Database Name</dt>
+                    <dd><code>sample</code></dd>
+
+                    <dt>Username / Password</dt>
+                    <dd><code>app</code> / <code>app</code></dd>
+                </dl>
+
+                <h3>Setup and Troubleshooting Notes</h3>
+                <ul>
+                    <li>Start the Apache Derby Network Server on port <code>1527</code> if it is not already running.</li>
+                    <li>Ensure the <code>sample</code> database exists and required tables (such as <code>LOG</code>) are initialized.</li>
+                    <li>Verify that the credentials (<code>app</code> / <code>app</code>) match your local Derby configuration.</li>
+                </ul>
+                
+            </section>
+            
         </c:if>
 
     </body>
