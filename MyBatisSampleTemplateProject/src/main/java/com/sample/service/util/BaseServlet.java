@@ -21,12 +21,12 @@ import org.slf4j.LoggerFactory;
 public class BaseServlet extends HttpServlet {
 
     /**
-     * 
+     *
      */
     private SqlSessionFactory factory;
 
     /**
-     * 
+     *
      */
     private static final Logger LOGGER = LoggerFactory.getLogger(BaseServlet.class);
 
@@ -96,12 +96,12 @@ public class BaseServlet extends HttpServlet {
     }
 
     /**
-     * 
+     *
      * @param req
      * @param resp
      * @param session
      * @throws ServletException
-     * @throws IOException 
+     * @throws IOException
      */
     protected void executePost(HttpServletRequest req, HttpServletResponse resp, SqlSession session)
             throws ServletException, IOException {
@@ -109,24 +109,24 @@ public class BaseServlet extends HttpServlet {
     }
 
     /**
-     * 
+     *
      * @param req
      * @param resp
      * @param session
      * @throws ServletException
-     * @throws IOException 
+     * @throws IOException
      */
     protected void executeGet(HttpServletRequest req, HttpServletResponse resp, SqlSession session) throws ServletException, IOException {
 
     }
 
     /**
-     * 
+     *
      * @param req
      * @param resp
      * @param e
      * @throws ServletException
-     * @throws IOException 
+     * @throws IOException
      */
     private void handlePersistenceException(HttpServletRequest req, HttpServletResponse resp, PersistenceException e)
             throws ServletException, IOException {
@@ -139,9 +139,9 @@ public class BaseServlet extends HttpServlet {
     }
 
     /**
-     * 
+     *
      * @param req
-     * @return 
+     * @return
      */
     private static String buildPathWithQuery(HttpServletRequest req) {
         String uri = req.getRequestURI();
@@ -150,10 +150,10 @@ public class BaseServlet extends HttpServlet {
     }
 
     /**
-     * 
+     *
      * @param session
      * @param req
-     * @param method 
+     * @param method
      */
     private static void insertLog(SqlSession session, HttpServletRequest req, String method) {
 
@@ -163,12 +163,17 @@ public class BaseServlet extends HttpServlet {
 
         LogMapper logMapper = session.getMapper(LogMapper.class);
         Log log = new Log();
-        Map<String,Object> result = logMapper.getMaxId();
+        Map<String, Object> result = logMapper.getMaxId();
         //
-        Integer id = (Integer) result.get("MAX_ID");
-        if (id == null) {
-            id = 0;
+        Integer id = 0;
+        if (result != null) {
+
+            id = (Integer) result.get("MAX_ID");
+            if (id == null) {
+                id = 0;
+            }
         }
+
         id++;
         log.setId(id);
         log.setDescription(message);

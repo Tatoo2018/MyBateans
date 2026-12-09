@@ -56,14 +56,16 @@
                         This system needs two tables.
                     </div>
                     <div class="messageboxsql">     
-                        CREATE TABLE todo (<br>
-                        id INT PRIMARY KEY NOT NULL,<br>
-                        title VARCHAR(255),<br>
-                        description VARCHAR(1000),<br>
-                        due_date DATE,<br>
-                        is_completed SMALLINT DEFAULT 0 NOT NULL,<br>
-                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP<br>
-                        );<br><br>
+                        CREATE TABLE TODO (<br>
+                        ID INTEGER NOT NULL,<br>
+                        TITLE VARCHAR(255),<br>
+                        DESCRIPTION VARCHAR(1000),<br>
+                        DUE_DATE DATE,<br>
+                        IS_COMPLETED SMALLINT DEFAULT 0 NOT NULL,<br><br>
+                        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        CONSTRAINT PK_TODO PRIMARY KEY (ID)<br>
+                        );<br>
+                        <br>
                         CREATE TABLE LOG (<br>
                         ID INTEGER NOT NULL,<br>
                         DESCRIPTION VARCHAR(255),<br>
