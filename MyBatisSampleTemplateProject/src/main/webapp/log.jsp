@@ -8,18 +8,14 @@
 
     <body>
 
-        <div class="headermenu">
-            <a href="${pageContext.request.contextPath}" class="headermenuitem">HOME</a>
-            <a href="${pageContext.request.contextPath}/log" class="headermenuitem">ログ一覧</a>
-        </div>
-
+        <jsp:include page="/header.jsp" />
 
         <div class="main">
+
             <form action="${pageContext.request.contextPath}/log" method="GET">
                 ID : <input type="text" class="search-text" name="id" value="<c:out value='${param.id}' />">
                 <button type="submit" class="button">Search</button>     
             </form>
-
 
             <table border="1" class="table">
                 <tr>

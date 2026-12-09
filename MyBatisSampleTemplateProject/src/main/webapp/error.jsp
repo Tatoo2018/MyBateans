@@ -8,19 +8,16 @@
 
     <body>
 
-        <div class="headermenu">
-            <a href="${pageContext.request.contextPath}" class="headermenuitem">HOME</a>
-            <a href="${pageContext.request.contextPath}/log" class="headermenuitem">ログ一覧</a>
-        </div>
-
-
+<jsp:include page="/header.jsp" />
 
         <c:if test="${not empty errorMessage}">
+            
             <div class="errorMessage">
                 <c:out value="${errorMessage}" />
             </div>
 
             <section class="db-requirement">
+                
                 <h2>Database Connection Required</h2>
                 <p>
                     This application requires an <strong>Apache Derby (JavaDB)</strong> Network Server to be running

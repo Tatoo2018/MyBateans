@@ -6,13 +6,11 @@
     </head>
 
     <body>
-             <div class="headermenu">
-           <a href="${pageContext.request.contextPath}" class="headermenuitem">HOME</a>
-           <a href="${pageContext.request.contextPath}/log" class="headermenuitem">ログ一覧</a>
-        </div>
-        
+
+        <jsp:include page="/header.jsp" />
 
         <div class="main">
+
             <form action="${pageContext.request.contextPath}/" method="POST" class="formbox">
                 <div class="form-title">Register Todo</div>
 
