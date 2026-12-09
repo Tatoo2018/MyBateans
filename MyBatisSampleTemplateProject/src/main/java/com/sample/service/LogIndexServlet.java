@@ -22,48 +22,24 @@ public class LogIndexServlet extends BaseServlet {
             throws ServletException, IOException {
 
         String idstr = req.getParameter("id");
-        if(idstr!=null){
+        if (idstr != null) {
             idstr = idstr.trim();
-            if(idstr.isEmpty()){
+            if (idstr.isEmpty()) {
                 idstr = null;
             }
         }
         Integer id = null;
-        if(idstr!=null){
-              id = Integer.parseInt(idstr);
+        if (idstr != null) {
+            id = Integer.parseInt(idstr);
         }
-      
 
         LogMapper mapper = session.getMapper(LogMapper.class);
 
-        int count = 0;
-        try {
-            
-            count = mapper.checkTableExists();
-            
-        } catch (PersistenceException e) {
-            
-            //Database connection failed. Please verify that the DB server is running and the configuration is correct.
-            req.setAttribute("isExistDbServer", "false");
-            RequestDispatcher rd = req.getRequestDispatcher("/log.jsp");
-            rd.forward(req, resp);
-            return;
-        }
+        List<Log> list = mapper.findById(id);
+        req.setAttribute("logs", list);
 
-        if (count == 0) {
-            
-            //It looks like the required table is missing. Please ensure the table is created in your database.
-            req.setAttribute("isExistTable", "false");
-        
-        } else {
-
-            List<Log> list = mapper.findById(id);
-            req.setAttribute("logs", list);
-
-        }
         RequestDispatcher rd = req.getRequestDispatcher("/log.jsp");
         rd.forward(req, resp);
     }
-
 
 }

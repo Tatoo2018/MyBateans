@@ -51,9 +51,39 @@
                     <li>Ensure the <code>sample</code> database exists and required tables (such as <code>LOG</code>) are initialized.</li>
                     <li>Verify that the credentials (<code>app</code> / <code>app</code>) match your local Derby configuration.</li>
                 </ul>
-                
+                <div class="messagebox">
+                    <div class="messageboxmessage">
+                        This system needs two tables.
+                    </div>
+                    <div class="messageboxsql">     
+                        CREATE TABLE todo (<br>
+                        id INT PRIMARY KEY NOT NULL,<br>
+                        title VARCHAR(255),<br>
+                        description VARCHAR(1000),<br>
+                        due_date DATE,<br>
+                        is_completed SMALLINT DEFAULT 0 NOT NULL,<br>
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP<br>
+                        );<br><br>
+                        CREATE TABLE LOG (<br>
+                        ID INTEGER NOT NULL,<br>
+                        DESCRIPTION VARCHAR(255),<br>
+                        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,<br>
+                        CONSTRAINT PK_LOG PRIMARY KEY (ID)<br>
+                        );<br>
+                        <br>
+                        Please verify your configuration in <strong>/src/main/resources/mybatis-config.xml</strong> <br>
+                        or ensure the DB server is running.<br>
+
+                        <div style="margin:20px 0 0 0;font-weight: bold;">DB server on NetBeans</div>
+                        <img src='images/image2.png' style="width:400px;display:block;margin:0 0 20px;border:1px solid gray;"/>
+
+                        <div style="font-weight:bold;">Configuration of MyBatis on [/src/main/resources/mybatis-config.xml] </div>
+                        <img src='images/image1.png' style="width:400px;display:block;border:1px solid gray;"/>
+                    </div>
+                </div>
             </section>
-            
+
+
         </c:if>
 
     </body>

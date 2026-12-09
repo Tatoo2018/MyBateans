@@ -20,40 +20,18 @@ public class SearchServlet extends BaseServlet {
             throws ServletException, IOException {
 
         String title = req.getParameter("title");
-        if(title!=null){
+        if (title != null) {
             title = title.trim();
-            if(title.isEmpty()){
+            if (title.isEmpty()) {
                 title = null;
             }
         }
 
         TodoMapper mapper = session.getMapper(TodoMapper.class);
 
-        int count = 0;
-        try {
-            
-            count = mapper.checkTableExists();
-            
-        } catch (PersistenceException e) {
-            
-            //Database connection failed. Please verify that the DB server is running and the configuration is correct.
-            req.setAttribute("isExistDbServer", "false");
-            RequestDispatcher rd = req.getRequestDispatcher("/index.jsp");
-            rd.forward(req, resp);
-            return;
-        }
+        List<Todo> list = mapper.findByTitle(title);
+        req.setAttribute("todos", list);
 
-        if (count == 0) {
-            
-            //It looks like the required table is missing. Please ensure the table is created in your database.
-            req.setAttribute("isExistTable", "false");
-        
-        } else {
-
-            List<Todo> list = mapper.findByTitle(title);
-            req.setAttribute("todos", list);
-
-        }
         RequestDispatcher rd = req.getRequestDispatcher("/index.jsp");
         rd.forward(req, resp);
     }
@@ -65,9 +43,9 @@ public class SearchServlet extends BaseServlet {
         Todo todo = new Todo();
         todo.setTitle(req.getParameter("title"));
         todo.setDescription(req.getParameter("description"));
-        
+
         String dueDateStr = req.getParameter("dueDate");
-        
+
         if (dueDateStr != null && !dueDateStr.isEmpty()) {
             todo.setDueDate(java.sql.Date.valueOf(dueDateStr));
         }
@@ -85,12 +63,12 @@ public class SearchServlet extends BaseServlet {
             int nextId = (maxId == null) ? 1 : maxId + 1;
             todo.setId(nextId);
             mapper.insert(todo);
-            
+
         } else {
-            
+
             todo.setId(Integer.valueOf(idStr.trim()));
             mapper.update(todo);
-        
+
         }
 
         resp.sendRedirect(req.getContextPath() + "/");
