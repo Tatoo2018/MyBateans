@@ -1,8 +1,6 @@
 package com.sample.service;
 
-import com.sample.dbmodel.Log;
-import com.sample.dbmodel.Todo;
-import com.sample.mapper.java.TodoMapper;
+
 import com.sample.mapper.mapperpackage.LogMapper;
 import com.sample.service.util.BaseServlet;
 import jakarta.servlet.*;
@@ -10,7 +8,8 @@ import jakarta.servlet.http.*;
 import jakarta.servlet.annotation.WebServlet;
 import java.io.IOException;
 import java.util.List;
-import org.apache.ibatis.exceptions.PersistenceException;
+import java.util.Map;
+
 
 import org.apache.ibatis.session.*;
 
@@ -35,7 +34,7 @@ public class LogIndexServlet extends BaseServlet {
 
         LogMapper mapper = session.getMapper(LogMapper.class);
 
-        List<Log> list = mapper.findById(id);
+        List<Map<String,Object>> list = mapper.findById(id,"id");
         req.setAttribute("logs", list);
 
         RequestDispatcher rd = req.getRequestDispatcher("/log.jsp");

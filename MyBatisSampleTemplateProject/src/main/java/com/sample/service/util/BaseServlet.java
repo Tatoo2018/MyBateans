@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Map;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.apache.ibatis.io.Resources;
 import org.apache.ibatis.session.SqlSession;
@@ -162,7 +163,9 @@ public class BaseServlet extends HttpServlet {
 
         LogMapper logMapper = session.getMapper(LogMapper.class);
         Log log = new Log();
-        Integer id = logMapper.getMaxId();
+        Map<String,Object> result = logMapper.getMaxId();
+        //
+        Integer id = (Integer) result.get("MAX_ID");
         if (id == null) {
             id = 0;
         }

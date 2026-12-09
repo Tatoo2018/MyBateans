@@ -7,8 +7,8 @@ package com.sample.mapper.mapperpackage;
 
 import org.apache.ibatis.annotations.Param;
 import com.sample.dbmodel.Log;
-import com.sample.dbmodel.Todo;
 import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -18,10 +18,10 @@ public interface LogMapper {
     
     Integer insert(Log log);
     
-    Integer getMaxId();
+    Map<String, Object> getMaxId();
 
     int checkTableExists();
     
-    List<Log> findById(@Param("id") Integer id);
+    List<Map<String, Object>> findById(@Param("id") Integer id, @Param("sortColumn") String sortColumn);
     
 }

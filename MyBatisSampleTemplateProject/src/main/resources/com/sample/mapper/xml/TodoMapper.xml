@@ -3,47 +3,46 @@
   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-
 <mapper namespace="com.sample.mapper.java.TodoMapper">
 
     <select id="findByTitle" resultType="Todo">
-        SELECT * FROM todo WHERE
-        1=1 
+        SELECT * FROM TODO WHERE
+        1=1
         <if test="title != null">
-            AND title like '%' || #{title} || '%' 
-        </if>     
-        ORDER BY created_at DESC
+            AND TITLE LIKE '%' || #{title} || '%'
+        </if>
+        ORDER BY CREATED_AT DESC
     </select>
-    
+
     <select id="findById" resultType="Todo">
-        SELECT * FROM todo WHERE id = #{id}    
+        SELECT * FROM TODO WHERE ID = #{id}
     </select>
 
     <select id="getMaxId" resultType="integer">
-        SELECT MAX(id) FROM todo
+        SELECT MAX(ID) FROM TODO
     </select>
-    
+
     <delete id="delete">
-        DELETE FROM todo WHERE  id = #{id}
+        DELETE FROM TODO WHERE ID = #{id}
     </delete>
 
     <insert id="insert" parameterType="Todo">
-        INSERT INTO todo (id, title, description, due_date)
+        INSERT INTO TODO (ID, TITLE, DESCRIPTION, DUE_DATE)
         VALUES (#{id}, #{title}, #{description}, #{dueDate,jdbcType=DATE})
     </insert>
-    
+
     <update id="update" parameterType="Todo">
-        UPDATE todo 
-        SET title = #{title} 
-        ,description = #{description} 
-        ,due_date = #{dueDate,jdbcType=DATE} 
-        ,is_completed = #{isCompleted} 
-        WHERE id = #{id}
+        UPDATE TODO
+        SET TITLE = #{title}
+        ,DESCRIPTION = #{description}
+        ,DUE_DATE = #{dueDate,jdbcType=DATE}
+        ,IS_COMPLETED = #{isCompleted}
+        WHERE ID = #{id}
     </update>
 
     <select id="checkTableExists" resultType="integer">
-        SELECT COUNT(*) 
-        FROM SYS.SYSTABLES 
-        WHERE TABLENAME = 'TODO' 
+        SELECT COUNT(*)
+        FROM SYS.SYSTABLES
+        WHERE TABLENAME = 'TODO'
     </select>
 </mapper>

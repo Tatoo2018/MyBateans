@@ -32,18 +32,16 @@
                     <c:when test="${not empty logs}">
                         <c:forEach var="log" items="${logs}">
                             <tr>
-
-                                <td><c:out value="${log.id}" /></td>
-                                <td class="prewrapcell"><c:out value="${log.description}" /></td>
-
+                                <td><c:out value="${log.ID}" /></td>
+                                <td class="prewrapcell"><c:out value="${log.DESCRIPTION}" /></td>
                                 <td>
-                                    <fmt:formatDate value="${log.createdAt}" pattern="yyyy/MM/dd HH:mm:ss" />
+                                    <fmt:formatDate value="${log.CREATED_AT}" pattern="yyyy/MM/dd HH:mm:ss" />
                                 </td>
                             </tr>
                         </c:forEach>
                     </c:when>
                     <c:otherwise>
-                        <tr><td colspan="7"><div style="text-align: center;font-size: 30px;padding: 30px 0;font-weight: bold;">No data found.</div></td></tr>
+                        <tr><td colspan="3"><div style="text-align: center;font-size: 30px;padding: 30px 0;font-weight: bold;">No data found.</div></td></tr>
                     </c:otherwise>
                 </c:choose>
             </table>

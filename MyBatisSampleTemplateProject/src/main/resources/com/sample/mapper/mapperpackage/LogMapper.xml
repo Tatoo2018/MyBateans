@@ -1,27 +1,34 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtds/mybatis-3-mapper.dtd">
 <mapper namespace="com.sample.mapper.mapperpackage.LogMapper">
-     
-    <select id="findById" resultType="Log">
-        SELECT * FROM log 
+
+    <sql id="COLUMNS">
+        ID, DESCRIPTION, CREATED_AT
+    </sql>
+
+    <select id="findById" resultType="map">
+        SELECT
+        <include refid="COLUMNS" />
+        FROM LOG
         <if test="id != null">
-        WHERE id = #{id}</if>
-        order by id desc
+            WHERE ID = #{id}
+        </if>
+        ORDER BY ${sortColumn} DESC
     </select>
 
     <insert id="insert" parameterType="Log">
-        INSERT INTO log (id, description)
+        INSERT INTO LOG (ID, DESCRIPTION)
         VALUES (#{id}, #{description})
     </insert>
-    
-    <select id="getMaxId" resultType="integer">
-        SELECT MAX(id) FROM log
+
+    <select id="getMaxId" resultType="map">
+        SELECT MAX(ID) AS MAX_ID FROM LOG
     </select>
-     
+
     <select id="checkTableExists" resultType="integer">
-        SELECT COUNT(*) 
-        FROM SYS.SYSTABLES 
-        WHERE TABLENAME = 'LOG' 
+        SELECT COUNT(*)
+        FROM SYS.SYSTABLES
+        WHERE TABLENAME = 'LOG'
     </select>
 
 </mapper>
